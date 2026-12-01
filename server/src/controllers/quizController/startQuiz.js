@@ -44,7 +44,6 @@ const startQuiz = async (req, res) => {
       });
     }
 
-    // Private quizzes must always require a token
     if (quiz.visibility === "private" && !token) {
       return res.status(403).json({
         success: false,
@@ -52,7 +51,6 @@ const startQuiz = async (req, res) => {
       });
     }
 
-    // Prepare questions
     const question_to_send = quiz.questions.map((question) => ({
       topic: question.topic,
       options: question.options.map((option) => option.text)
