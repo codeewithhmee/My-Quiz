@@ -1,0 +1,19 @@
+const router=require('express').Router();
+//controllers
+const generateQuiz=require("../controllers/quizController/generateQuiz");
+const myQuizes=require("../controllers/quizController/getMyQuiz");
+const allQuizes=require("../controllers/quizController/getAllQuiz");//this is for public user
+const startQuiz=require("../controllers/quizController/startQuiz");
+const submitQuiz=require("../controllers/quizController/submitQuiz")
+const generateTokenPrivate=require("../controllers/quizController/generateTokenPrivate")
+//middleware
+const authMiddleware=require("../middleware/auth.middleware")
+
+router.post('/generate-quiz',authMiddleware,generateQuiz)
+router.get('/get-my-quizes',authMiddleware,myQuizes)
+router.get('/get-all-quizes',allQuizes)
+router.post('/:quizId/start',startQuiz)
+router.post('/:quizId/submit',submitQuiz)
+router.post('/generate-private-token',authMiddleware,generateTokenPrivate);
+
+module.exports=router

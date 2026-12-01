@@ -1,0 +1,47 @@
+require('dotenv').config();
+const redisClient=require('./config/redis')
+const express=require('express')
+const cors = require("cors");
+const app=express();
+app.use(express.json());
+//cors
+app.use(
+  cors({
+    origin: "http://localhost:5173", 
+    credentials: true,
+  })
+);
+//cookie
+const cookieParser = require("cookie-parser");
+app.use(cookieParser());
+//port number
+const port=5000;
+//database conncetion
+const connectDB=require('./config/db')
+connectDB()
+//clodinary
+const cloudinary=require('./config/cloudinary')
+//routes
+const authRoute=require('./routes/auth.route')
+const quizRoute=require('./routes/quiz.route')
+//end points
+//auth endpoints
+app.use('/api/auth',authRoute)
+//quiz endpoints
+app.use('/api/quiz',quizRoute)
+
+//start redis
+const startRedis = async () => {
+  try {
+    // Connect Redis
+    await redisClient.connect();
+    console.log("Redis connection successful!");
+  } catch (error) {
+    console.error("Application startup failed:", error);
+  }
+};
+startRedis();
+
+app.listen(port,()=>{
+    console.log("Server is running in port ",port)
+})
