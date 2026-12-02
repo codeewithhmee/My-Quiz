@@ -11,6 +11,9 @@ import Give_Quiz from './pages/Nav_pages/quiz_related/Give_Quiz';
 import All_Quizes from './pages/Nav_pages/All_Quizes';
 import Profile from './pages/Profile';
 import JoinPrivateRoom from './components/JoinPrivateRoom';
+import CreateLobby from './pages/Nav_pages/CreateLobby';
+import LobbyRoom from './pages/Nav_pages/LobbyRoom';
+import JoinLobby from './pages/Nav_pages/JoinLobby';
 function App() {
 
   return (
@@ -24,8 +27,11 @@ function App() {
         <Route path="all-quizzes" element={<All_Quizes/>} />
         <Route path="profile" element={<Profile/>} />
        <Route path="join-private-room" element={<JoinPrivateRoom />} />
-      </Route>
+       <Route path="create-lobby" element={<CreateLobby />} />
+       <Route path="lobby/:lobbyId" element={<LobbyRoom />} />
+       <Route path="join-lobby" element={<JoinLobby />} />
 
+      </Route>
       <Route path="/error" element={<Error/>}/>
       <Route path="/login" element={<Login/>}/>
       <Route path="*" element={<NotFound/>} />

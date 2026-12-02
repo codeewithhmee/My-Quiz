@@ -1,8 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const QuizBar = ({ author, description, difficulty, name, quizId }) => {
   const navigate = useNavigate();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(String(quizId));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      console.error("Copy failed:", err);
+    }
+  };
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
@@ -31,6 +42,14 @@ const QuizBar = ({ author, description, difficulty, name, quizId }) => {
         className="mt-6 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
       >
         Give Test →
+      </button>
+
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-2 text-xs font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
+      >
+        {copied ? "Copied ✓" : "Copy Quiz ID"}
       </button>
     </div>
   );
