@@ -40,6 +40,12 @@ const quizSchema = new mongoose.Schema(
           trim: true
         },
 
+        explanation: {
+          type: String,
+          default: "",
+          trim: true
+        },
+
         options: [
           {
             text: {

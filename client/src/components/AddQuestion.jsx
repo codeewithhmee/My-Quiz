@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 
 const AddQuestion = ({
@@ -7,14 +8,17 @@ const AddQuestion = ({
   isSaving = false,
 }) => {
   const [topic, setTopic] = useState("");
+  const [explanation, setExplanation] = useState("");
   const [option, setOptions] = useState(["", "", "", ""]);
   const [correctans, setCorrectans] = useState(null);
   const [error, setError] = useState("");
 
-  // Auto-hide the error bar after a few seconds
+  // Auto-hide error bar
   useEffect(() => {
     if (!error) return;
+
     const t = setTimeout(() => setError(""), 2000);
+
     return () => clearTimeout(t);
   }, [error]);
 
@@ -26,29 +30,39 @@ const AddQuestion = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!topic.trim() || option.some((opt) => !opt.trim()) || correctans === null) {
-      setError("Oops! Add the question, fill in all four answers, and pick the correct one.");
+
+    if (
+      !topic.trim() ||
+      option.some((opt) => !opt.trim()) ||
+      correctans === null
+    ) {
+      setError(
+        "Oops! Add the question, fill in all four answers, and pick the correct one."
+      );
       return;
     }
 
     setError("");
 
     const newQuestion = {
-      topic,
+      topic: topic.trim(),
+      explanation: explanation.trim(),
       options: option.map((text, index) => ({
-        text,
+        text: text.trim(),
         isCorrect: index === Number(correctans),
       })),
     };
 
     onAddQuestion(newQuestion);
 
+    // Reset form
     setTopic("");
+    setExplanation("");
     setOptions(["", "", "", ""]);
     setCorrectans(null);
   };
 
-  // Save button: Add_Quiz returns an error message if something is missing
+  // Save quiz
   const handleSave = async () => {
     const msg = await onSaveQuiz();
     setError(typeof msg === "string" ? msg : "");
@@ -67,6 +81,7 @@ const AddQuestion = ({
           <h2 className="text-lg font-semibold text-slate-900 tracking-tight">
             New question
           </h2>
+
           <p className="text-sm text-slate-500 mt-1 max-w-md">
             Write the question, fill in four answers, then pick the correct one.
           </p>
@@ -78,6 +93,7 @@ const AddQuestion = ({
       </div>
 
       <div className="px-6 md:px-8 pb-8 space-y-7">
+
         {/* Question */}
         <div>
           <label
@@ -103,6 +119,7 @@ const AddQuestion = ({
             <legend className="text-sm font-medium text-slate-800">
               Answers
             </legend>
+
             <span className="text-xs text-slate-500">
               Choose the correct one
             </span>
@@ -159,6 +176,7 @@ const AddQuestion = ({
                       onChange={(e) => setCorrectans(e.target.value)}
                       className="accent-emerald-600 w-4 h-4"
                     />
+
                     {isSelected ? "Correct answer" : "Mark as correct"}
                   </label>
                 </div>
@@ -166,6 +184,33 @@ const AddQuestion = ({
             })}
           </div>
         </fieldset>
+
+        {/* Explanation */}
+        <div>
+          <label
+            htmlFor="explanation"
+            className="block text-sm font-medium text-slate-800 mb-2"
+          >
+            Explanation
+            <span className="ml-2 text-xs font-normal text-slate-400">
+              (Optional)
+            </span>
+          </label>
+
+          <textarea
+            id="explanation"
+            placeholder="Explain why this answer is correct. You can include formulas, concepts, and detailed reasoning..."
+            value={explanation}
+            onChange={(e) => setExplanation(e.target.value)}
+            rows="4"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none resize-y transition hover:border-slate-300 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+          />
+
+          <p className="mt-2 text-xs text-slate-400">
+            This explanation will be shown to students after they submit their quiz and check answers.
+          </p>
+        </div>
+
       </div>
 
       {/* Error bar */}
@@ -176,43 +221,20 @@ const AddQuestion = ({
             className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 shadow-sm"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 8v4M12 16h.01" />
-              </svg>
+              ⚠
             </span>
 
-            <p className="flex-1 text-sm font-medium text-rose-800">{error}</p>
+            <p className="flex-1 text-sm font-medium text-rose-800">
+              {error}
+            </p>
 
             <button
               type="button"
               onClick={() => setError("")}
               aria-label="Dismiss error"
-              className="shrink-0 rounded-md p-1 text-rose-400 transition hover:bg-rose-100 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+              className="shrink-0 rounded-md p-1 text-rose-400 transition hover:bg-rose-100 hover:text-rose-600"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
+              ✕
             </button>
           </div>
         </div>
@@ -220,6 +242,7 @@ const AddQuestion = ({
 
       {/* Footer */}
       <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 px-6 md:px-8 py-4 border-t border-slate-100 bg-slate-50/70">
+
         {onSaveQuiz && (
           <button
             type="button"
@@ -227,34 +250,8 @@ const AddQuestion = ({
             disabled={isSaving}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 active:bg-black focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSaving ? (
-              <svg
-                className="w-4 h-4 animate-spin"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" className="opacity-25" />
-                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-                aria-hidden="true"
-              >
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
-                <path d="M17 21v-8H7v8M7 3v5h8" />
-              </svg>
-            )}
             {isSaving ? "Saving…" : "Save quiz"}
+
             {!isSaving && questionCount > 0 && (
               <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs tabular-nums">
                 {questionCount}
@@ -267,21 +264,9 @@ const AddQuestion = ({
           type="submit"
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 active:bg-indigo-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-4 h-4"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Add question
+          + Add question
         </button>
+
       </div>
     </form>
   );

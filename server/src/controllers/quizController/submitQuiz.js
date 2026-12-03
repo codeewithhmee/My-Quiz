@@ -21,9 +21,17 @@ const submitQuiz = async (req, res) => {
         });
       }
 
+      // Ensure token belongs to requested quiz
+      if (String(tokenDoc.quizId) !== String(quizId)) {
+        return res.status(403).json({
+          success: false,
+          message: "Token does not belong to this quiz"
+        });
+      }
+
       quiz = await Quiz.findById(tokenDoc.quizId);
-    } 
-    
+    }
+
     // Public quiz
     else {
       if (!mongoose.isValidObjectId(quizId)) {
@@ -57,22 +65,28 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    const corrected_options = quiz.questions.map((question) =>
-      question.options.findIndex((option) => option.isCorrect)
-    );
-
     let score = 0;
 
-    for (let i = 0; i < options.length; i++) {
-      if (options[i] === corrected_options[i]) {
+    const answers = quiz.questions.map((question, index) => {
+      const correctIndex = question.options.findIndex(
+        (option) => option.isCorrect
+      );
+
+      if (options[index] === correctIndex) {
         score++;
       }
-    }
+
+      return {
+        correctAnswer: correctIndex,
+        explanation: question.explanation || ""
+      };
+    });
 
     return res.status(200).json({
       success: true,
-      answers: corrected_options,
-      score
+      answers,
+      score,
+      totalQuestions: quiz.questions.length
     });
 
   } catch (error) {

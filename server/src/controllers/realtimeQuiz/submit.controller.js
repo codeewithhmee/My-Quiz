@@ -9,7 +9,7 @@ const submitQuiz = async (req, res) => {
   const userId = req.user._id;
 
   try {
-    //alidate lobby ID
+    // Validate lobby ID
     if (!mongoose.isValidObjectId(lobbyId)) {
       return res.status(400).json({
         success: false,
@@ -17,7 +17,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // find lobby
+    // Find lobby
     const lobby = await Lobby.findById(lobbyId);
 
     if (!lobby) {
@@ -27,7 +27,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // check wether user joined this lobby
+    // Check membership
     const isMember = lobby.members.some(
       (member) => member.toString() === userId.toString()
     );
@@ -39,7 +39,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // check lobby status
+    // Check lobby status
     if (lobby.state !== "started") {
       return res.status(400).json({
         success: false,
@@ -47,7 +47,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // check exam time
+    // Check exam time
     if (lobby.endsAt && Date.now() > lobby.endsAt.getTime()) {
       return res.status(400).json({
         success: false,
@@ -55,7 +55,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // find associated quiz
+    // Find associated quiz
     const quiz = await Quiz.findById(lobby.quizId);
 
     if (!quiz) {
@@ -65,7 +65,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // validate submitted answers
+    // Validate submitted answers
     if (
       !Array.isArray(options) ||
       options.length !== quiz.questions.length
@@ -76,7 +76,7 @@ const submitQuiz = async (req, res) => {
       });
     }
 
-    // validate each selected option
+    // Validate each selected option
     for (let i = 0; i < options.length; i++) {
       if (
         !Number.isInteger(options[i]) ||
@@ -90,21 +90,25 @@ const submitQuiz = async (req, res) => {
       }
     }
 
-    // get correct answers
-    const corrected_options = quiz.questions.map((question) =>
-      question.options.findIndex((option) => option.isCorrect)
-    );
-
-    // calculate score
+    // Calculate score and prepare correct answers with explanations
     let score = 0;
 
-    for (let i = 0; i < options.length; i++) {
-      if (options[i] === corrected_options[i]) {
+    const answers = quiz.questions.map((question, index) => {
+      const correctIndex = question.options.findIndex(
+        (option) => option.isCorrect
+      );
+
+      if (options[index] === correctIndex) {
         score++;
       }
-    }
 
-    // save attempt
+      return {
+        correctAnswer: correctIndex,
+        explanation: question.explanation || ""
+      };
+    });
+
+    // Save attempt
     const attempt = await Attempt.create({
       lobbyId,
       userId,
@@ -115,13 +119,14 @@ const submitQuiz = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Quiz submitted successfully",
-      answers: corrected_options,
+      answers,
       score,
+      totalQuestions: quiz.questions.length,
       attempt
     });
 
   } catch (error) {
-    // diplicate submission
+    // Duplicate submission
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,

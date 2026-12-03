@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useLocation } from "react-router-dom";
 
@@ -7,78 +8,87 @@ const formatTime = (seconds) => {
   if (seconds === null) return "--:--";
   const minutes = Math.floor(seconds / 60);
   const remaining = seconds % 60;
+
   return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
 };
 
-// Isolated timer so ticking seconds do not re-render the whole quiz page
-const QuizTimer = React.memo(({ endsAt, submitted, onOneSecondLeft, onDeadlineError }) => {
-  const [remainingSeconds, setRemainingSeconds] = useState(null);
-  const [timeExpired, setTimeExpired] = useState(false);
-  const triggeredRef = useRef(false);
+// Isolated timer
+const QuizTimer = React.memo(
+  ({ endsAt, submitted, onOneSecondLeft, onDeadlineError }) => {
+    const [remainingSeconds, setRemainingSeconds] = useState(null);
+    const [timeExpired, setTimeExpired] = useState(false);
+    const triggeredRef = useRef(false);
 
-  useEffect(() => {
-    triggeredRef.current = false;
-    setTimeExpired(false);
-    setRemainingSeconds(null);
-  }, [endsAt]);
+    useEffect(() => {
+      triggeredRef.current = false;
+      setTimeExpired(false);
+      setRemainingSeconds(null);
+    }, [endsAt]);
 
-  useEffect(() => {
-    if (!endsAt || submitted) return;
+    useEffect(() => {
+      if (!endsAt || submitted) return;
 
-    const deadline = new Date(endsAt).getTime();
-    if (Number.isNaN(deadline)) {
-      onDeadlineError?.("Invalid quiz deadline received.");
-      return;
-    }
+      const deadline = new Date(endsAt).getTime();
 
-    const tick = () => {
-      const remainingMs = deadline - Date.now();
-      const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
-
-      setRemainingSeconds((prev) => (prev === remaining ? prev : remaining));
-
-      if (remainingMs <= 1000 && !triggeredRef.current) {
-        triggeredRef.current = true;
-        setTimeExpired(true);
-        onOneSecondLeft?.();
+      if (Number.isNaN(deadline)) {
+        onDeadlineError?.("Invalid quiz deadline received.");
+        return;
       }
-    };
 
-    tick();
-    const id = setInterval(tick, 250);
-    return () => clearInterval(id);
-  }, [endsAt, submitted, onOneSecondLeft, onDeadlineError]);
+      const tick = () => {
+        const remainingMs = deadline - Date.now();
+        const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
 
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6">
-      <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-        Time Remaining
-      </p>
+        setRemainingSeconds((prev) =>
+          prev === remaining ? prev : remaining
+        );
 
-      <h2
-        className={`mt-3 text-4xl font-bold tabular-nums ${
-          timeExpired
-            ? "text-red-600"
-            : remainingSeconds !== null && remainingSeconds <= 60
-              ? "text-orange-500"
-              : "text-indigo-600"
-        }`}
-      >
-        {formatTime(remainingSeconds)}
-      </h2>
+        if (remainingMs <= 1000 && !triggeredRef.current) {
+          triggeredRef.current = true;
+          setTimeExpired(true);
+          onOneSecondLeft?.();
+        }
+      };
 
-      <p className="mt-2 text-sm text-slate-500">
-        {submitted
-          ? "Quiz completed."
-          : "The timer is synchronized with the lobby deadline."}
-      </p>
-    </div>
-  );
-});
+      tick();
+
+      const id = setInterval(tick, 250);
+
+      return () => clearInterval(id);
+    }, [endsAt, submitted, onOneSecondLeft, onDeadlineError]);
+
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+        <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+          Time Remaining
+        </p>
+
+        <h2
+          className={`mt-3 text-4xl font-bold tabular-nums ${
+            timeExpired
+              ? "text-red-600"
+              : remainingSeconds !== null && remainingSeconds <= 60
+                ? "text-orange-500"
+                : "text-indigo-600"
+          }`}
+        >
+          {formatTime(remainingSeconds)}
+        </h2>
+
+        <p className="mt-2 text-sm text-slate-500">
+          {submitted
+            ? "Quiz completed."
+            : "The timer is synchronized with the lobby deadline."}
+        </p>
+      </div>
+    );
+  }
+);
 
 const GiveRealQuiz = () => {
   const { lobbyId } = useParams();
   const { state } = useLocation();
+
   const initialEndsAt = state?.endsAt ?? null;
 
   const [quiz, setQuiz] = useState([]);
@@ -90,6 +100,8 @@ const GiveRealQuiz = () => {
   const [submitted, setSubmitted] = useState(false);
   const [nameofQuiz, setNameofQuiz] = useState("");
   const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+
+  const [visibleExplanations, setVisibleExplanations] = useState({});
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -107,6 +119,7 @@ const GiveRealQuiz = () => {
 
   const autoSubmittedRef = useRef(false);
 
+  // Fetch questions
   useEffect(() => {
     let cancelled = false;
 
@@ -114,6 +127,7 @@ const GiveRealQuiz = () => {
       try {
         setLoading(true);
         setError("");
+
         autoSubmittedRef.current = false;
         setTimeExpired(false);
 
@@ -126,8 +140,11 @@ const GiveRealQuiz = () => {
         );
 
         const result = await res.json();
+
         if (!res.ok || !result.success) {
-          throw new Error(result.message || "Failed to fetch questions");
+          throw new Error(
+            result.message || "Failed to fetch questions"
+          );
         }
 
         if (cancelled) return;
@@ -138,12 +155,17 @@ const GiveRealQuiz = () => {
         setQuiz(questions);
         setNameofQuiz(result.quiz?.name || "");
         setOptions(initialOpts);
+
         optionsRef.current = initialOpts;
+
         setEndsAt(result.lobby?.endsAt ?? initialEndsAt);
       } catch (error) {
         console.error("Error fetching questions:", error);
+
         if (!cancelled) {
-          setError(error.message || "Unable to load quiz. Please try again.");
+          setError(
+            error.message || "Unable to load quiz. Please try again."
+          );
         }
       } finally {
         if (!cancelled) {
@@ -164,6 +186,7 @@ const GiveRealQuiz = () => {
     };
   }, [lobbyId, initialEndsAt]);
 
+  // Submit quiz
   const submit = useCallback(
     async ({ auto = false } = {}) => {
       if (!lobbyId) {
@@ -174,7 +197,10 @@ const GiveRealQuiz = () => {
       if (submittedRef.current || submittingRef.current) return;
 
       const currentOptions = optionsRef.current;
-      const unanswered = currentOptions.filter((o) => o === -1).length;
+
+      const unanswered = currentOptions.filter(
+        (option) => option === -1
+      ).length;
 
       if (
         !auto &&
@@ -199,24 +225,33 @@ const GiveRealQuiz = () => {
             headers: {
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ options: currentOptions })
+            body: JSON.stringify({
+              options: currentOptions
+            })
           }
         );
 
         const result = await res.json();
+
         if (!res.ok || !result.success) {
-          throw new Error(result.message || "Failed to submit quiz");
+          throw new Error(
+            result.message || "Failed to submit quiz"
+          );
         }
 
         submittedRef.current = true;
+
         setSubmitted(true);
         setAnswers(result.answers || []);
         setScore(result.score ?? 0);
+        setVisibleExplanations({});
       } catch (error) {
         console.error("Error submitting quiz:", error);
+
         setError(
           error.message || "Unable to submit quiz. Please try again."
         );
+
         if (auto) {
           autoSubmittedRef.current = false;
         }
@@ -228,8 +263,10 @@ const GiveRealQuiz = () => {
     [lobbyId]
   );
 
+  // Automatic submission near deadline
   const handleOneSecondLeft = useCallback(() => {
     setTimeExpired(true);
+
     if (
       !submittedRef.current &&
       !submittingRef.current &&
@@ -240,43 +277,67 @@ const GiveRealQuiz = () => {
     }
   }, [submit]);
 
+  // Check answers
   const checkAnswers = () => {
     if (!submitted) {
       alert("Submit the quiz first to check answers.");
       return;
     }
+
     setShowCorrectAnswers(true);
   };
 
+  // Toggle individual explanation
+  const toggleExplanation = (index) => {
+    setVisibleExplanations((prev) => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
+  // Change selected option
   const changeOption = (questionIndex, optionIndex) => {
     if (submitted || timeExpired) return;
 
     setOptions((prev) => {
       const temp = [...prev];
       temp[questionIndex] = optionIndex;
+      optionsRef.current = temp;
       return temp;
     });
   };
 
-  const answeredCount = options.filter((o) => o !== -1).length;
+  const answeredCount = options.filter(
+    (option) => option !== -1
+  ).length;
+
   const unansweredCount = options.length - answeredCount;
 
+  // Question status
   const getQuestionStatus = (index) => {
     if (options[index] === -1) return "Unattempted";
+
     if (submitted) {
-      return answers[index] === options[index] ? "Correct" : "Wrong";
+      return answers[index]?.correctAnswer === options[index]
+        ? "Correct"
+        : "Wrong";
     }
+
     return "Attempted";
   };
 
+  // Status styles
   const getStatusStyle = (status) => {
     switch (status) {
       case "Correct":
         return "bg-green-100 text-green-700";
+
       case "Wrong":
         return "bg-red-100 text-red-700";
+
       case "Attempted":
         return "bg-indigo-100 text-indigo-700";
+
       default:
         return "bg-yellow-50 text-yellow-700";
     }
@@ -285,6 +346,7 @@ const GiveRealQuiz = () => {
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8">
       <div className="mx-auto max-w-7xl">
+
         {/* Header */}
         <div className="mb-8">
           <span className="rounded-full bg-indigo-100 px-4 py-1.5 text-xs font-bold tracking-wider text-indigo-700">
@@ -302,7 +364,10 @@ const GiveRealQuiz = () => {
 
         {/* Error Message */}
         {errormsg && (
-          <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-red-700">
+          <div
+            role="alert"
+            className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-red-700"
+          >
             <span className="text-xl">⚠️</span>
             <p className="font-medium">{errormsg}</p>
           </div>
@@ -314,221 +379,262 @@ const GiveRealQuiz = () => {
           </p>
         )}
 
-        {/* Main Layout */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* LEFT SIDEBAR */}
-          <aside className="space-y-5 lg:sticky lg:top-6 lg:col-span-4">
-            <QuizTimer
-              endsAt={endsAt}
-              submitted={submitted}
-              onOneSecondLeft={handleOneSecondLeft}
-              onDeadlineError={setError}
-            />
+        {!loading && !errormsg && (
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
 
-            {/* Score Card */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-                Your Score
-              </p>
+            {/* LEFT SIDEBAR */}
+            <aside className="space-y-5 lg:sticky lg:top-6 lg:col-span-4">
 
-              {score === -1 ? (
-                <div className="mt-4">
-                  <h2 className="text-4xl font-bold text-slate-800">
-                    -- / {quiz.length}
-                  </h2>
+              {/* Timer */}
+              <QuizTimer
+                endsAt={endsAt}
+                submitted={submitted}
+                onOneSecondLeft={handleOneSecondLeft}
+                onDeadlineError={setError}
+              />
 
-                  <p className="mt-2 text-sm text-slate-500">
-                    Submit your quiz to see your score.
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-4">
-                  <h2 className="text-4xl font-bold text-indigo-600">
-                    {score} / {quiz.length}
-                  </h2>
+              {/* Score Card */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                <p className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+                  Your Score
+                </p>
 
-                  <p className="mt-2 font-medium text-indigo-600">
-                    {quiz.length > 0
-                      ? Math.round((score / quiz.length) * 100)
-                      : 0}
-                    % Score
-                  </p>
-                </div>
-              )}
-            </div>
+                {score === -1 ? (
+                  <div className="mt-4">
+                    <h2 className="text-4xl font-bold text-slate-800">
+                      -- / {quiz.length}
+                    </h2>
 
-            {/* Progress Card */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="font-bold text-slate-800">
-                Quiz Overview
-              </h3>
-
-              <div className="mt-4 flex justify-between text-sm">
-                <span className="text-slate-500">Total Questions</span>
-                <span className="font-bold text-slate-800">
-                  {quiz.length}
-                </span>
-              </div>
-
-              <div className="mt-3 flex justify-between text-sm">
-                <span className="text-slate-500">Attempted</span>
-                <span className="font-bold text-green-600">
-                  {answeredCount}
-                </span>
-              </div>
-
-              <div className="mt-3 flex justify-between text-sm">
-                <span className="text-slate-500">Unattempted</span>
-                <span className="font-bold text-red-600">
-                  {unansweredCount}
-                </span>
-              </div>
-
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-indigo-600"
-                  style={{
-                    width: `${
-                      quiz.length
-                        ? (answeredCount / quiz.length) * 100
-                        : 0
-                    }%`
-                  }}
-                />
-              </div>
-
-              <p className="mt-2 text-xs text-slate-400">
-                {answeredCount} of {quiz.length} questions attempted
-              </p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
-              <button
-                disabled={
-                  submitted ||
-                  submitting ||
-                  quiz.length === 0 ||
-                  loading ||
-                  timeExpired
-                }
-                onClick={() => submit()}
-                className="w-full rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60"
-              >
-                {submitted
-                  ? "Quiz Submitted"
-                  : submitting
-                    ? "Submitting..."
-                    : "Submit Quiz"}
-              </button>
-
-              <button
-                disabled={!submitted}
-                onClick={checkAnswers}
-                className="w-full rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-3.5 font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {showCorrectAnswers ? "Answers Checked" : "Check Answers"}
-              </button>
-            </div>
-          </aside>
-
-          {/* RIGHT QUESTIONS SECTION */}
-          <main className="space-y-5 lg:col-span-8">
-            {quiz.map((question, index) => {
-              const name = "n" + index;
-              const status = getQuestionStatus(index);
-
-              return (
-                <div
-                  key={question._id ?? question.id ?? index}
-                  className="rounded-2xl border border-slate-200 bg-white p-6"
-                >
-                  {/* Question Header */}
-                  <div className="mb-5 flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 font-bold text-indigo-700">
-                      {index + 1}
-                    </span>
-
-                    <p className="pt-1 text-lg font-semibold text-slate-800">
-                      {question.topic}
+                    <p className="mt-2 text-sm text-slate-500">
+                      Submit your quiz to see your score.
                     </p>
-
-                    <span
-                      className={`ml-auto shrink-0 rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(status)}`}
-                    >
-                      {status}
-                    </span>
                   </div>
+                ) : (
+                  <div className="mt-4">
+                    <h2 className="text-4xl font-bold text-indigo-600">
+                      {score} / {quiz.length}
+                    </h2>
 
-                  {/* Options */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {question.options.map((option, idx) => {
-                      const label =
-                        typeof option === "string"
-                          ? option
-                          : option.text;
-
-                      const isSelected = options[index] === idx;
-
-                      const isCorrect =
-                        showCorrectAnswers &&
-                        answers[index] === idx;
-
-                      const isWrong =
-                        showCorrectAnswers &&
-                        isSelected &&
-                        answers[index] !== idx;
-
-                      return (
-                        <label
-                          key={option._id ?? option.id ?? idx}
-                          className={`flex items-center gap-3 rounded-xl border p-4 ${
-                            submitted || timeExpired
-                              ? "cursor-default"
-                              : "cursor-pointer"
-                          } ${
-                            isCorrect
-                              ? "border-green-500 bg-green-50"
-                              : isWrong
-                                ? "border-red-500 bg-red-50"
-                                : isSelected
-                                  ? "border-indigo-500 bg-indigo-50"
-                                  : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          <input
-                            name={name}
-                            type="radio"
-                            checked={isSelected}
-                            disabled={submitted || timeExpired}
-                            onChange={() => changeOption(index, idx)}
-                            className="h-4 w-4 accent-indigo-600"
-                          />
-
-                          <span className="text-sm font-medium text-slate-700">
-                            {label}
-                          </span>
-
-                          {isCorrect && (
-                            <span className="ml-auto text-green-600">
-                              ✓
-                            </span>
-                          )}
-
-                          {isWrong && (
-                            <span className="ml-auto text-red-600">
-                              ✕
-                            </span>
-                          )}
-                        </label>
-                      );
-                    })}
+                    <p className="mt-2 font-medium text-indigo-600">
+                      {quiz.length > 0
+                        ? Math.round((score / quiz.length) * 100)
+                        : 0}
+                      % Score
+                    </p>
                   </div>
+                )}
+              </div>
+
+              {/* Progress Card */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                <h3 className="font-bold text-slate-800">
+                  Quiz Overview
+                </h3>
+
+                <div className="mt-4 flex justify-between text-sm">
+                  <span className="text-slate-500">Total Questions</span>
+                  <span className="font-bold text-slate-800">
+                    {quiz.length}
+                  </span>
                 </div>
-              );
-            })}
-          </main>
-        </div>
+
+                <div className="mt-3 flex justify-between text-sm">
+                  <span className="text-slate-500">Attempted</span>
+                  <span className="font-bold text-green-600">
+                    {answeredCount}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex justify-between text-sm">
+                  <span className="text-slate-500">Unattempted</span>
+                  <span className="font-bold text-red-600">
+                    {unansweredCount}
+                  </span>
+                </div>
+
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-indigo-600 transition-all"
+                    style={{
+                      width: `${
+                        quiz.length
+                          ? (answeredCount / quiz.length) * 100
+                          : 0
+                      }%`
+                    }}
+                  />
+                </div>
+
+                <p className="mt-2 text-xs text-slate-400">
+                  {answeredCount} of {quiz.length} questions attempted
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
+                <button
+                  disabled={
+                    submitted ||
+                    submitting ||
+                    quiz.length === 0 ||
+                    loading ||
+                    timeExpired
+                  }
+                  onClick={() => submit()}
+                  className="w-full rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60"
+                >
+                  {submitted
+                    ? "Quiz Submitted"
+                    : submitting
+                      ? "Submitting..."
+                      : "Submit Quiz"}
+                </button>
+
+                <button
+                  disabled={!submitted}
+                  onClick={checkAnswers}
+                  className="w-full rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-3.5 font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {showCorrectAnswers
+                    ? "Answers Checked"
+                    : "Check Answers"}
+                </button>
+              </div>
+            </aside>
+
+            {/* RIGHT QUESTIONS SECTION */}
+            <main className="space-y-5 lg:col-span-8">
+              {quiz.map((question, index) => {
+                const name = "n" + index;
+                const status = getQuestionStatus(index);
+
+                return (
+                  <div
+                    key={question._id ?? question.id ?? index}
+                    className="rounded-2xl border border-slate-200 bg-white p-6"
+                  >
+
+                    {/* Question Header */}
+                    <div className="mb-5 flex items-start gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 font-bold text-indigo-700">
+                        {index + 1}
+                      </span>
+
+                      <p className="pt-1 text-lg font-semibold text-slate-800">
+                        {question.topic}
+                      </p>
+
+                      <span
+                        className={`ml-auto shrink-0 rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(status)}`}
+                      >
+                        {status}
+                      </span>
+                    </div>
+
+                    {/* Options */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {question.options.map((option, idx) => {
+                        const label =
+                          typeof option === "string"
+                            ? option
+                            : option.text;
+
+                        const isSelected = options[index] === idx;
+
+                        const correctAnswer =
+                          answers[index]?.correctAnswer;
+
+                        const isCorrect =
+                          showCorrectAnswers &&
+                          correctAnswer === idx;
+
+                        const isWrong =
+                          showCorrectAnswers &&
+                          isSelected &&
+                          correctAnswer !== idx;
+
+                        return (
+                          <label
+                            key={option._id ?? option.id ?? idx}
+                            className={`flex items-center gap-3 rounded-xl border p-4 ${
+                              submitted || timeExpired
+                                ? "cursor-default"
+                                : "cursor-pointer"
+                            } ${
+                              isCorrect
+                                ? "border-green-500 bg-green-50"
+                                : isWrong
+                                  ? "border-red-500 bg-red-50"
+                                  : isSelected
+                                    ? "border-indigo-500 bg-indigo-50"
+                                    : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
+                            }`}
+                          >
+                            <input
+                              name={name}
+                              type="radio"
+                              checked={isSelected}
+                              disabled={submitted || timeExpired}
+                              onChange={() =>
+                                changeOption(index, idx)
+                              }
+                              className="h-4 w-4 accent-indigo-600"
+                            />
+
+                            <span className="text-sm font-medium text-slate-700">
+                              {label}
+                            </span>
+
+                            {isCorrect && (
+                              <span className="ml-auto text-green-600">
+                                ✓
+                              </span>
+                            )}
+
+                            {isWrong && (
+                              <span className="ml-auto text-red-600">
+                                ✕
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    {/* Explanation Button and Panel */}
+                    {showCorrectAnswers && (
+                      <div className="mt-5 border-t border-slate-100 pt-4">
+                        <button
+                          type="button"
+                          onClick={() => toggleExplanation(index)}
+                          className="rounded-lg bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                        >
+                          {visibleExplanations[index]
+                            ? "Hide Explanation"
+                            : "View Explanation"}
+                        </button>
+
+                        {visibleExplanations[index] && (
+                          <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+                            <h4 className="mb-2 font-semibold text-indigo-800">
+                              Explanation
+                            </h4>
+
+                            <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+                              {answers[index]?.explanation?.trim()
+                                ? answers[index].explanation
+                                : "No explanation available for this question."}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </main>
+          </div>
+        )}
       </div>
     </div>
   );
