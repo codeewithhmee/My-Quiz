@@ -14,6 +14,7 @@ import JoinPrivateRoom from './components/JoinPrivateRoom';
 import CreateLobby from './pages/Nav_pages/CreateLobby';
 import LobbyRoom from './pages/Nav_pages/LobbyRoom';
 import JoinLobby from './pages/Nav_pages/JoinLobby';
+import GiveRealQuiz from './pages/Nav_pages/GiveRealQuiz';
 function App() {
 
   return (
@@ -30,6 +31,7 @@ function App() {
        <Route path="create-lobby" element={<CreateLobby />} />
        <Route path="lobby/:lobbyId" element={<LobbyRoom />} />
        <Route path="join-lobby" element={<JoinLobby />} />
+        <Route path=":lobbyId/realquiz-start" element={<GiveRealQuiz />}/>
 
       </Route>
       <Route path="/error" element={<Error/>}/>

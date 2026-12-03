@@ -33,7 +33,7 @@ const JoinLobby = () => {
       }
 
       navigate(`/dashboard/lobby/${data.lobby._id}`, {
-        state: { lobby: data.lobby }
+        state: { lobby: data.lobby, isHost: false }
       });
     } catch {
       setError("Something went wrong");

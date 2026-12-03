@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -7,6 +8,7 @@ const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const CreateLobby = () => {
   const [quizId, setQuizId] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(10);
+  const [duration, setDuration] = useState(10);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,7 +25,11 @@ const CreateLobby = () => {
           "Content-Type": "application/json"
         },
         credentials: "include",
-        body: JSON.stringify({ quizId, maxPlayers })
+        body: JSON.stringify({
+          quizId,
+          maxPlayers,
+          duration: duration * 60
+        })
       });
 
       const data = await res.json();
@@ -33,7 +39,7 @@ const CreateLobby = () => {
       }
 
       navigate(`/dashboard/lobby/${data.lobby._id}`, {
-        state: { lobby: data.lobby }
+        state: { lobby: data.lobby, isHost: true }
       });
     } catch (err) {
       setError(err.message);
@@ -76,9 +82,23 @@ const CreateLobby = () => {
               <input
                 type="number"
                 min="1"
-                max="100"
+                max="20000"
                 value={maxPlayers}
                 onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-600">
+                Quiz Duration (minutes)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="600"
+                value={duration}
+                onChange={(e) => setDuration(Number(e.target.value))}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
               />
             </div>
@@ -96,7 +116,10 @@ const CreateLobby = () => {
                 !quizId.trim() ||
                 !Number.isInteger(maxPlayers) ||
                 maxPlayers < 1 ||
-                maxPlayers > 100
+                maxPlayers > 20000 ||
+                !Number.isInteger(duration) ||
+                duration < 1 ||
+                duration > 600
               }
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >

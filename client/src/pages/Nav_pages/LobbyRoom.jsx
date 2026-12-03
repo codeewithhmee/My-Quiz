@@ -9,25 +9,28 @@ const LobbyRoom = () => {
   const navigate = useNavigate();
 
   const lobby = state?.lobby;
-
-  // Temporary host identification using navigation state.
   const isHost = state?.isHost === true;
 
   const [players, setPlayers] = useState([]);
   const [connected, setConnected] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const eventSource = new EventSource(
       `${BASE_URL}/api/lobby/${lobbyId}/events`,
-      { withCredentials: true }
+      { withCredentials: true },
     );
 
     eventSource.onopen = () => setConnected(true);
+
     console.log("SSE connection established for lobby:", lobbyId);
+
     eventSource.onmessage = (event) => {
-        console.log("Received SSE:", event.data);
-      let data;
       console.log("Received SSE:", event.data);
+
+      let data;
+
       try {
         data = JSON.parse(event.data);
       } catch {
@@ -43,14 +46,22 @@ const LobbyRoom = () => {
           setPlayers((prev) =>
             prev.some((p) => p.user_id === data.user.user_id)
               ? prev
-              : [...prev, data.user]
+              : [...prev, data.user],
           );
           break;
 
         case "PLAYER_LEFT":
-          setPlayers((prev) =>
-            prev.filter((p) => p.user_id !== data.user_id)
-          );
+          setPlayers((prev) => prev.filter((p) => p.user_id !== data.user_id));
+          break;
+
+        case "QUIZ_STARTED":
+          navigate(`/dashboard/${lobbyId}/realquiz-start`, {
+            state: {
+              duration: data.duration,
+              startedAt: data.startedAt,
+              endsAt: data.endsAt,
+            },
+          });
           break;
 
         default:
@@ -61,16 +72,33 @@ const LobbyRoom = () => {
     eventSource.onerror = () => setConnected(false);
 
     return () => eventSource.close();
-  }, [lobbyId]);
+  }, [lobbyId, navigate]);
 
   const handleStartQuiz = async () => {
-    console.log("Host wants to start quiz:", lobbyId);
+    try {
+      setLoading(true);
+      setError("");
+
+      const res = await fetch(`${BASE_URL}/api/lobby/${lobbyId}/start`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to start quiz");
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-5 text-slate-800">
       <div className="w-full max-w-md">
-
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Lobby
@@ -82,7 +110,6 @@ const LobbyRoom = () => {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
           {/* Invitation Token */}
           <div className="mb-5 rounded-xl bg-indigo-50 p-4 text-center">
             <p className="mb-2 text-xs font-medium uppercase tracking-widest text-indigo-400">
@@ -105,47 +132,54 @@ const LobbyRoom = () => {
               {connected ? "Connected" : "Connecting..."}
             </span>
 
-            {lobby?.maxPlayers && (
+            {/* Player Count - Host Only */}
+            {isHost && lobby?.maxPlayers && (
               <span>
                 {players.length} / {lobby.maxPlayers} players
               </span>
             )}
           </div>
 
-          {/* Players */}
-          <div className="space-y-3">
+          {/* Players List - Host Only */}
+          {isHost && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-700">
+                Joined Players
+              </h3>
 
-            {isHost && (
-              <div className="flex items-center justify-between text-sm">
-                <span>You (Host)</span>
-                <span className="text-emerald-600">Host</span>
-              </div>
-            )}
+              {players.map((player) => (
+                <div
+                  key={player.user_id}
+                  className="flex items-center justify-between text-sm"
+                >
+                  <span>{player.name}</span>
+                  <span className="text-slate-400">Joined</span>
+                </div>
+              ))}
 
-            {players.map((player) => (
-              <div
-                key={player.user_id}
-                className="flex items-center justify-between text-sm"
-              >
-                <span>{player.name}</span>
-                <span className="text-slate-400">Joined</span>
-              </div>
-            ))}
+              {players.length === 0 && (
+                <p className="py-3 text-center text-sm text-slate-400">
+                  Waiting for players to join...
+                </p>
+              )}
+            </div>
+          )}
 
-            {players.length === 0 && (
-              <p className="py-3 text-center text-sm text-slate-400">
-                Waiting for players to join...
-              </p>
-            )}
-          </div>
+          {/* Error */}
+          {error && (
+            <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
 
           {/* Start Quiz - Host Only */}
           {isHost && (
             <button
               onClick={handleStartQuiz}
-              className="mt-6 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              disabled={loading || !connected}
+              className="mt-6 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Start Quiz
+              {loading ? "Starting..." : "Start Quiz"}
             </button>
           )}
 
@@ -155,7 +189,6 @@ const LobbyRoom = () => {
           >
             Leave Lobby
           </button>
-
         </div>
       </div>
     </div>
