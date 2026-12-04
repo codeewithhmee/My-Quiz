@@ -37,5 +37,6 @@ attemptSchema.index(
   { lobbyId: 1, userId: 1 },
   { unique: true }
 );
+// this index makes that a user can only have one attempt per lobby
 
 module.exports = mongoose.model("Attempt", attemptSchema);

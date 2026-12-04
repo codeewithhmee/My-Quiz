@@ -25,6 +25,8 @@ const cloudinary=require('./config/cloudinary')
 const authRoute=require('./routes/auth.route')
 const quizRoute=require('./routes/quiz.route')
 const lobbyRoute=require('./routes/lobby.route')
+const agentAiRoute=require('./routes/agentAi.route')
+const resultsRoute=require('./routes/results.route')
 //end points
 //auth endpoints
 app.use('/api/auth',authRoute)
@@ -32,6 +34,10 @@ app.use('/api/auth',authRoute)
 app.use('/api/quiz',quizRoute)
 //lobby endpoints
 app.use('/api/lobby',lobbyRoute)
+//agentic ai endpoints
+app.use('/api/agent-ai',agentAiRoute)
+//results endpoints
+app.use('/api/results',resultsRoute)
 
 //start redis
 const startRedis = async () => {

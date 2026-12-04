@@ -3,12 +3,12 @@ const Lobby = require("../../model/lobby.model");
 const Quiz = require("../../model/quiz.model");
 
 const startLobby = async (req, res) => {
-  const { quizId, maxPlayers, duration } = req.body;
+  const { quizId, maxPlayers, duration,name } = req.body;
   const host_id = req.user._id;
 
   try {
-    // Validate input
-    if (!quizId || !maxPlayers || !duration) {
+    // Validate inputss
+    if (!quizId || !maxPlayers || !duration || !name.toString().trim()) {
       return res.status(400).json({
         success: false,
         message: "Quiz ID, max players and duration are required"
@@ -60,6 +60,7 @@ const startLobby = async (req, res) => {
     const lobby = await Lobby.create({
       quizId,
       token,
+      name,
       host: host_id,
       maxPlayers,
       duration

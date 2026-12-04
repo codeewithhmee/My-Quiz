@@ -9,6 +9,7 @@ const CreateLobby = () => {
   const [quizId, setQuizId] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(10);
   const [duration, setDuration] = useState(10);
+  const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,7 +29,8 @@ const CreateLobby = () => {
         body: JSON.stringify({
           quizId,
           maxPlayers,
-          duration: duration * 60
+          duration: duration * 60,
+          name
         })
       });
 
@@ -63,6 +65,7 @@ const CreateLobby = () => {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="space-y-4">
             <div>
+
               <label className="mb-1.5 block text-sm font-medium text-slate-600">
                 Quiz ID
               </label>
@@ -71,6 +74,18 @@ const CreateLobby = () => {
                 value={quizId}
                 onChange={(e) => setQuizId(e.target.value)}
                 placeholder="Enter quiz ID"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-600">
+                Lobby Name
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter lobby name"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
               />
             </div>

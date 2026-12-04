@@ -8,6 +8,10 @@ const lobbySchema = new mongoose.Schema(
       ref: "Quiz",
       required: true
     },
+    name: {
+      type: String,
+      required: true
+    },
 
     token: {
       type: String,

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import NavBar from "../components/NavBar";
+import ChatBot from "./Agentic AI/ChatBot";
 
 const Dashboard = () => {
   const BASE_URL = "http://localhost:5000";
@@ -40,6 +41,7 @@ const Dashboard = () => {
     <>
     <NavBar user={user} />
     <main>
+      <ChatBot />
         <Outlet />
     </main>
     </>

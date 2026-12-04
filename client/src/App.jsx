@@ -1,45 +1,57 @@
-import { useState } from 'react'
-import SignUp from './pages/auth/SignUp'
-import { Routes, Route } from "react-router-dom";
-import Dashboard from './pages/Dashboard';
-import Error from './pages/Error';
-import Login from './pages/auth/Login'
-import Overview from './pages/Nav_pages/Overview';
-import Add_Quiz from './pages/Nav_pages/Add_Quiz';
-import NotFound from './pages/NotFound';
-import Give_Quiz from './pages/Nav_pages/quiz_related/Give_Quiz';
-import All_Quizes from './pages/Nav_pages/All_Quizes';
-import Profile from './pages/Profile';
-import JoinPrivateRoom from './components/JoinPrivateRoom';
-import CreateLobby from './pages/Nav_pages/CreateLobby';
-import LobbyRoom from './pages/Nav_pages/LobbyRoom';
-import JoinLobby from './pages/Nav_pages/JoinLobby';
-import GiveRealQuiz from './pages/Nav_pages/GiveRealQuiz';
-function App() {
+import { Routes, Route, Navigate } from "react-router-dom";
 
+import Login from "./pages/auth/Login";
+import SignUp from "./pages/auth/SignUp";
+
+import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
+import ErrorPage from "./pages/Error";
+import NotFound from "./pages/NotFound";
+
+import Overview from "./pages/Nav_pages/Overview";
+import Add_Quiz from "./pages/Nav_pages/Add_Quiz";
+import All_Quizes from "./pages/Nav_pages/All_Quizes";
+import Give_Quiz from "./pages/Nav_pages/quiz_related/Give_Quiz";
+import CreateLobby from "./pages/Nav_pages/CreateLobby";
+import JoinLobby from "./pages/Nav_pages/JoinLobby";
+import LobbyRoom from "./pages/Nav_pages/LobbyRoom";
+import GiveRealQuiz from "./pages/Nav_pages/GiveRealQuiz";
+import JoinPrivateRoom from "./components/JoinPrivateRoom";
+
+import MyTests from "./pages/Nav_pages/MyTests";
+
+
+function App() {
   return (
-   <>
-   <Routes>
-      <Route path="/" element={<SignUp />} />
+    <Routes>
+      <Route path="/" element={<Navigate to="/dashboard/overview" replace />} />
+
       <Route path="/dashboard" element={<Dashboard />}>
-       <Route index element={<Overview />} />
-        <Route path="create-quiz" element={<Add_Quiz/>} />
-        <Route path=":quizId/start" element={<Give_Quiz/>} />
-        <Route path="all-quizzes" element={<All_Quizes/>} />
-        <Route path="profile" element={<Profile/>} />
-       <Route path="join-private-room" element={<JoinPrivateRoom />} />
-       <Route path="create-lobby" element={<CreateLobby />} />
-       <Route path="lobby/:lobbyId" element={<LobbyRoom />} />
-       <Route path="join-lobby" element={<JoinLobby />} />
-        <Route path=":lobbyId/realquiz-start" element={<GiveRealQuiz />}/>
+        <Route index element={<Navigate to="overview" replace />} />
+        <Route path="overview" element={<Overview />} />
+
+        <Route path="create-quiz" element={<Add_Quiz />} />
+        <Route path="all-quizzes" element={<All_Quizes />} />
+        <Route path=":quizId/start" element={<Give_Quiz />} />
+
+        <Route path="create-lobby" element={<CreateLobby />} />
+        <Route path="join-lobby" element={<JoinLobby />} />
+        <Route path="join-private-room" element={<JoinPrivateRoom />} />
+        <Route path="lobby/:lobbyId" element={<LobbyRoom />} />
+        <Route path=":lobbyId/realquiz-start" element={<GiveRealQuiz />} />
+        <Route path="my-tests" element={<MyTests />} />
+
+        <Route path="profile" element={<Profile />} />
 
       </Route>
-      <Route path="/error" element={<Error/>}/>
-      <Route path="/login" element={<Login/>}/>
-      <Route path="*" element={<NotFound/>} />
+
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<SignUp />} />
+
+      <Route path="/error" element={<ErrorPage />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
-   </>
-  )
+  );
 }
 
-export default App
+export default App;

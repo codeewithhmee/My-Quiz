@@ -101,7 +101,10 @@ const LobbyRoom = () => {
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Lobby
+            Lobby:{" "}
+            <span style={{ textTransform: "capitalize" ,color:"#4f46e5"}}>
+              {lobby?.name || "Unknown"}
+            </span>
           </h1>
 
           <p className="mt-1 text-sm text-slate-500">
@@ -152,7 +155,21 @@ const LobbyRoom = () => {
                   key={player.user_id}
                   className="flex items-center justify-between text-sm"
                 >
-                  <span>{player.name}</span>
+                  <div className="flex items-center gap-2.5">
+                    {player.image ? (
+                      <img
+                        src={player.image}
+                        alt={player.name}
+                        referrerPolicy="no-referrer"
+                        className="h-8 w-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-600">
+                        {player.name?.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <span>{player.name}</span>
+                  </div>
                   <span className="text-slate-400">Joined</span>
                 </div>
               ))}
