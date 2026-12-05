@@ -58,6 +58,15 @@ const MyQuizBar = ({
     }
   };
 
+  const handleCopyQuizId = async () => {
+    try {
+      await navigator.clipboard.writeText(quizId);
+      alert("Quiz ID copied!");
+    } catch (error) {
+      alert("Unable to copy Quiz ID");
+    }
+  };
+
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
 
@@ -137,12 +146,19 @@ const MyQuizBar = ({
         </div>
       )}
 
-      <div className="mt-4 flex gap-3">
+      <div className="mt-4 flex flex-wrap gap-3">
         <button
           onClick={() => navigate(`/dashboard/${quizId}/start`)}
           className="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white"
         >
           Give Test →
+        </button>
+
+        <button
+          onClick={handleCopyQuizId}
+          className="rounded-lg bg-slate-100 px-4 py-2.5 font-semibold text-slate-700 hover:bg-slate-200"
+        >
+          Copy Quiz ID
         </button>
 
         <button

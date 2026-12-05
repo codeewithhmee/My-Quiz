@@ -26,6 +26,7 @@ const Profile = () => {
         );
 
         const result = await res.json();
+        console.log("Profile fetch result:", result);
 
         if (result.success) {
           setQuizes(result.quizes);
@@ -108,6 +109,7 @@ const Profile = () => {
             name={profile.name}
             image={profile.image}
             email={profile.email}
+            isVerified={profile.isVerified}
           />
 
           {/* Statistics */}
@@ -155,9 +157,9 @@ const Profile = () => {
             className="rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none focus:border-indigo-500"
           >
             <option value="">All Difficulties</option>
-            <option value="Easy">Easy</option>
-            <option value="Medium">Medium</option>
-            <option value="Hard">Hard</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
           </select>
 
         </div>

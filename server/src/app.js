@@ -27,6 +27,7 @@ const quizRoute=require('./routes/quiz.route')
 const lobbyRoute=require('./routes/lobby.route')
 const agentAiRoute=require('./routes/agentAi.route')
 const resultsRoute=require('./routes/results.route')
+const verificationRoute=require("./routes/verification.route")
 //end points
 //auth endpoints
 app.use('/api/auth',authRoute)
@@ -38,6 +39,8 @@ app.use('/api/lobby',lobbyRoute)
 app.use('/api/agent-ai',agentAiRoute)
 //results endpoints
 app.use('/api/results',resultsRoute)
+//varification
+app.use('/api/verification',verificationRoute)
 
 //start redis
 const startRedis = async () => {

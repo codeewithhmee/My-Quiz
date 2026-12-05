@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 
@@ -14,12 +15,13 @@ const LobbyRoom = () => {
   const [players, setPlayers] = useState([]);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [quizStarted, setQuizStarted] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const eventSource = new EventSource(
       `${BASE_URL}/api/lobby/${lobbyId}/events`,
-      { withCredentials: true },
+      { withCredentials: true }
     );
 
     eventSource.onopen = () => setConnected(true);
@@ -46,22 +48,28 @@ const LobbyRoom = () => {
           setPlayers((prev) =>
             prev.some((p) => p.user_id === data.user.user_id)
               ? prev
-              : [...prev, data.user],
+              : [...prev, data.user]
           );
           break;
 
         case "PLAYER_LEFT":
-          setPlayers((prev) => prev.filter((p) => p.user_id !== data.user_id));
+          setPlayers((prev) =>
+            prev.filter((p) => p.user_id !== data.user_id)
+          );
           break;
 
         case "QUIZ_STARTED":
-          navigate(`/dashboard/${lobbyId}/realquiz-start`, {
-            state: {
-              duration: data.duration,
-              startedAt: data.startedAt,
-              endsAt: data.endsAt,
-            },
-          });
+          setQuizStarted(true);
+
+          if (!isHost) {
+            navigate(`/dashboard/${lobbyId}/realquiz-start`, {
+              state: {
+                duration: data.duration,
+                startedAt: data.startedAt,
+                endsAt: data.endsAt,
+              },
+            });
+          }
           break;
 
         default:
@@ -72,7 +80,7 @@ const LobbyRoom = () => {
     eventSource.onerror = () => setConnected(false);
 
     return () => eventSource.close();
-  }, [lobbyId, navigate]);
+  }, [lobbyId, navigate, isHost]);
 
   const handleStartQuiz = async () => {
     try {
@@ -89,6 +97,10 @@ const LobbyRoom = () => {
       if (!res.ok) {
         throw new Error(data.message || "Failed to start quiz");
       }
+
+      // In case the host does not receive the SSE event
+      setQuizStarted(true);
+
     } catch (err) {
       setError(err.message);
     } finally {
@@ -99,20 +111,24 @@ const LobbyRoom = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-5 text-slate-800">
       <div className="w-full max-w-md">
+
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Lobby:{" "}
-            <span style={{ textTransform: "capitalize" ,color:"#4f46e5"}}>
+            <span style={{ textTransform: "capitalize", color: "#4f46e5" }}>
               {lobby?.name || "Unknown"}
             </span>
           </h1>
 
           <p className="mt-1 text-sm text-slate-500">
-            Waiting for the host to start...
+            {quizStarted
+              ? "Quiz has started!"
+              : "Waiting for the host to start..."}
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
           {/* Invitation Token */}
           <div className="mb-5 rounded-xl bg-indigo-50 p-4 text-center">
             <p className="mb-2 text-xs font-medium uppercase tracking-widest text-indigo-400">
@@ -168,8 +184,10 @@ const LobbyRoom = () => {
                         {player.name?.charAt(0).toUpperCase()}
                       </div>
                     )}
+
                     <span>{player.name}</span>
                   </div>
+
                   <span className="text-slate-400">Joined</span>
                 </div>
               ))}
@@ -193,19 +211,25 @@ const LobbyRoom = () => {
           {isHost && (
             <button
               onClick={handleStartQuiz}
-              disabled={loading || !connected}
+              disabled={loading || !connected || quizStarted}
               className="mt-6 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Starting..." : "Start Quiz"}
+              {loading
+                ? "Starting..."
+                : quizStarted
+                ? "✓ Quiz Started"
+                : "Start Quiz"}
             </button>
           )}
 
+          {/* Leave Lobby */}
           <button
             onClick={() => navigate("/dashboard")}
             className="mt-3 w-full rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-200"
           >
             Leave Lobby
           </button>
+
         </div>
       </div>
     </div>

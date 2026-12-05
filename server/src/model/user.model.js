@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -31,10 +32,15 @@ const userSchema = new mongoose.Schema(
           enum: ["local", "google"],
         },
       ],
-      default:[]
+      default: [],
     },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    }
   },
-  { timestamps: true },
+  { timestamps: true }
 );
-const user = mongoose.model("User", userSchema);
-module.exports = user;
+
+const User = mongoose.model("User", userSchema);
+module.exports = User;

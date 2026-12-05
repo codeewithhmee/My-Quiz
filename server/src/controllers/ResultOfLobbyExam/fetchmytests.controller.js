@@ -8,6 +8,7 @@ const fetchMyTests = async (req, res) => {
       .populate("lobbyId", "name quizId")
       .sort({ submittedAt: -1 })
       .lean();
+      
     const lobbies = myAttempts.map((attempt) => ({
       lobbyId: attempt.lobbyId._id,
       name: attempt.lobbyId.name || "Unknown",

@@ -6,6 +6,7 @@ const { connectSSE } = require('../controllers/lobby/establish.controller');
 const { startQuiz } = require('../controllers/realtimeQuiz/startQuiz.controller');
 const submitQuiz=require('../controllers/realtimeQuiz/submit.controller')
 const FetchQuiz=require('../controllers/realtimeQuiz/fetchQuestion.controller');
+const FetchMyLobbies=require('../controllers/lobby/fetchMyLobb.controller');
 //middleware
 const authMiddleware=require("../middleware/auth.middleware")
 
@@ -16,5 +17,6 @@ router.get("/:lobbyId/events", authMiddleware, connectSSE);
 router.post("/:lobbyId/start", authMiddleware, startQuiz);
 router.post("/:lobbyId/submit", authMiddleware, submitQuiz);
 router.post("/:lobbyId/fetch-question", authMiddleware, FetchQuiz);
+router.get('/my-lobbies', authMiddleware, FetchMyLobbies);
 
 module.exports=router

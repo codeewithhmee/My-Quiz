@@ -16,6 +16,13 @@ const JoinLobby = async (req, res) => {
                 message: "Lobby not found or already started"
             });
         }
+        //lets make host cant join the lobby again
+        if(lobby.host.toString() === user_id.toString()) {
+            return res.status(400).json({
+                success: false,
+                message: "Host can't join the lobby again"
+            });
+        }
 
         if (lobby.members.includes(user_id)) {
             return res.status(400).json({

@@ -29,8 +29,10 @@ const ChatBot = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text }),
+        credentials:"include"
       });
       const data = await res.json();
+      
       setChat((c) => [
         ...c,
         { role: "bot", text: data.message, quizes: data.quizes || [] },
