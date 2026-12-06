@@ -28,6 +28,8 @@ const lobbyRoute=require('./routes/lobby.route')
 const agentAiRoute=require('./routes/agentAi.route')
 const resultsRoute=require('./routes/results.route')
 const verificationRoute=require("./routes/verification.route")
+const profile=require("./routes/profile.route")
+const status=require("./routes/status.route")
 //end points
 //auth endpoints
 app.use('/api/auth',authRoute)
@@ -41,6 +43,11 @@ app.use('/api/agent-ai',agentAiRoute)
 app.use('/api/results',resultsRoute)
 //varification
 app.use('/api/verification',verificationRoute)
+//profile
+app.use('/api/profile',profile)
+//stsstus
+app.use('/api/status',status)
+
 
 //start redis
 const startRedis = async () => {
@@ -54,6 +61,6 @@ const startRedis = async () => {
 };
 startRedis();
 
-app.listen(port,()=>{
+app.listen(port,"0.0.0.0",()=>{
     console.log("Server is running in port ",port)
 })

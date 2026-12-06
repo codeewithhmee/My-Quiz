@@ -26,15 +26,31 @@ const QuizBar = ({ author, description, difficulty, name, quizId }) => {
 
       <p className="mb-6 text-sm text-slate-500">{description}</p>
 
-      <div className="flex items-center gap-3 border-t border-slate-200 pt-4">
+      <div className="flex items-center gap-3 border-t border-slate-200 pt-4 mt-2">
         <img
-          src={author?.image}
-          alt={author?.name}
-          className="h-8 w-8 rounded-full border border-slate-200 object-cover"
+          src={author?.image || "/default-avatar.png"}
+          alt={author?.name || "Author"}
+          className="h-10 w-10 rounded-full border border-slate-200 object-cover shadow-sm"
         />
-        <span className="text-sm font-semibold text-slate-800">
-          {author?.name}
-        </span>
+
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-semibold text-slate-900">
+              {author?.name || "Unknown Author"}
+            </span>
+
+            {author?.isVerified && (
+              <img
+                src="/verified.png"
+                alt="Verified"
+                title="Verified author"
+                className="h-4 w-4 object-contain"
+              />
+            )}
+          </div>
+
+          <span className="text-xs text-slate-500">Author</span>
+        </div>
       </div>
 
       <button

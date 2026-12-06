@@ -28,7 +28,7 @@ const getAllQuiz = async (req, res) => {
   .sort({ createdAt: -1 })
   .skip((pageNumber - 1) * limit)
   .limit(limit)
-  .populate("author", "name image")
+  .populate("author", "name image isVerified")
   .lean();
 
     return res.status(200).json({

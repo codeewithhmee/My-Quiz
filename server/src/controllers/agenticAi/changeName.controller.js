@@ -5,7 +5,7 @@ const changeName=async ({name,userId,image}) => {
         if (!user) {
             throw new Error("User not found");
         }
-        user.name = name;
+        if(name)user.name = name;
         if(image)user.image=image;
         await user.save();
         return { message: "Name changed successfully" };

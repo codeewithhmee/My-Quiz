@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import SearchUser from "./SearchUser";
 
 const Icon = ({ d, className = "h-5 w-5" }) => (
   <svg
@@ -32,6 +33,7 @@ const ICONS = {
   chevron: "M19 9l-7 7-7-7",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "M6 18L18 6M6 6l12 12",
+  search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
 };
 
 const MAIN_LINKS = [
@@ -67,6 +69,7 @@ const NavBar = ({ user }) => {
 
   const [lobbyOpen, setLobbyOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false); // search row below lg
   const lobbyRef = useRef(null);
 
   // Lobby tab is highlighted for any lobby-related page
@@ -78,6 +81,7 @@ const NavBar = ({ user }) => {
   useEffect(() => {
     setLobbyOpen(false);
     setMobileOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   // Prevent background scroll while the sidebar is open
@@ -99,6 +103,7 @@ const NavBar = ({ user }) => {
       if (e.key === "Escape") {
         setLobbyOpen(false);
         setMobileOpen(false);
+        setSearchOpen(false);
       }
     };
     document.addEventListener("mousedown", onClick);
@@ -185,6 +190,25 @@ const NavBar = ({ user }) => {
 
           {/* Right side actions */}
           <div className="flex items-center gap-3">
+            {/* Search: inline on lg+ */}
+            <div className="hidden w-64 lg:block xl:w-72">
+              <SearchUser />
+            </div>
+
+            {/* Search: icon toggle below lg */}
+            <button
+              onClick={() => setSearchOpen((prev) => !prev)}
+              aria-label="Search users"
+              aria-expanded={searchOpen}
+              className={`rounded-lg p-2 transition lg:hidden ${
+                searchOpen
+                  ? "bg-indigo-50 text-indigo-700"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              <Icon d={ICONS.search} />
+            </button>
+
             <button
               onClick={() => navigate("/dashboard/create-quiz")}
               className="flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:px-4"
@@ -231,6 +255,13 @@ const NavBar = ({ user }) => {
             </button>
           </div>
         </nav>
+
+        {/* Search row below lg: only the search bar */}
+        {searchOpen && (
+          <div className="border-t border-gray-200 px-4 py-3 sm:px-6 lg:hidden">
+            <SearchUser compact autoFocus onSelect={() => setSearchOpen(false)} />
+          </div>
+        )}
       </header>
 
       {/* Mobile sidebar backdrop */}

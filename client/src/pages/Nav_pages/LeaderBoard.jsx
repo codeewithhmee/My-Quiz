@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 
+const BASE_URL = "http://localhost:5000";
+
 const LeaderBoard = () => {
   const location = useLocation();
   const lobbyId = location.state?.lobbyId;
@@ -20,7 +22,7 @@ const LeaderBoard = () => {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/results/leaderboard",
+          `${BASE_URL}/api/results/leaderboard`,
           {
             method: "POST",
             headers: {
@@ -78,7 +80,7 @@ const LeaderBoard = () => {
   return (
     <div className="max-w-3xl mx-auto p-5">
       <h1 className="text-3xl font-bold text-center mb-8">
-        🏆 Leaderboard
+        Leaderboard
       </h1>
 
       {/* Search */}
@@ -113,12 +115,6 @@ const LeaderBoard = () => {
               className="flex items-center justify-between bg-white shadow-md rounded-xl p-4"
             >
               <div className="flex items-center gap-4">
-                <span className="text-xl font-bold w-8">
-                  {item.rank === 1 ? "🥇" :
-                   item.rank === 2 ? "🥈" :
-                   item.rank === 3 ? "🥉" : `#${item.rank}`}
-                </span>
-
                 <img
                   src={item.userId?.image || "/default-avatar.png"}
                   alt={item.userId?.name || "User"}

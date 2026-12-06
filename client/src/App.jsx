@@ -23,6 +23,8 @@ import LeaderBoard from "./pages/Nav_pages/LeaderBoard";
 
 import MyLobbies from "./pages/Nav_pages/MyLobbies";
 
+import GetUserDetails from "./pages/Nav_pages/GetUserDetails";
+
 
 function App() {
   return (
@@ -45,6 +47,7 @@ function App() {
         <Route path="my-tests" element={<MyTests />} />
         <Route path="leaderboard" element={<LeaderBoard />} />
         <Route path="my-lobbies" element={<MyLobbies />} />
+        <Route path="profile/:userId"  element={<GetUserDetails/>}/>
 
         <Route path="profile" element={<Profile />} />
 

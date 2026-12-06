@@ -101,7 +101,7 @@ const MyTests = () => {
             >
               {/* Test Details */}
               <button
-                onClick={() => navigate(`/results/${lobby.lobbyId}`)}
+                onClick={() => navigate(`/dashboard/${lobby.quizId}/start`)}
                 className="flex min-w-0 flex-1 items-center justify-between text-left"
               >
                 <div className="min-w-0">
@@ -133,9 +133,9 @@ const MyTests = () => {
                     state: { lobbyId: lobby.lobbyId },
                   })
                 }
-                className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                className="shrink-0 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-yellow-700"
               >
-                🏆 Leaderboard
+                 Leaderboard
               </button>
             </li>
           ))}

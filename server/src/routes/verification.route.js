@@ -3,5 +3,5 @@ const makeVerified=require("../controllers/AccountVerification/makeverified.cont
 //middleware
 const authMiddleware=require("../middleware/auth.middleware")
 
-router.get('/makeVerified', authMiddleware, makeVerified);
+router.post('/makeVerified', authMiddleware, makeVerified);
 module.exports=router;
