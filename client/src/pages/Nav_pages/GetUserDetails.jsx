@@ -13,7 +13,6 @@ const GetUserDetails = () => {
   const [error, setError] = useState("");
 
   const [searchName, setSearchName] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
   const [difficulty, setDifficulty] = useState("all");
 
   useEffect(() => {
@@ -51,14 +50,11 @@ const GetUserDetails = () => {
     if (userId) fetchUserDetails();
   }, [userId]);
 
-  const handleSearch = () => {
-    setSearchQuery(searchName.trim().toLowerCase());
-  };
-
+  // Live search and difficulty filtering
   const filteredQuizzes = quizzes.filter((quiz) => {
     const matchesName = quiz.name
       ?.toLowerCase()
-      .includes(searchQuery);
+      .includes(searchName.trim().toLowerCase());
 
     const matchesDifficulty =
       difficulty === "all" || quiz.difficulty === difficulty;
@@ -120,26 +116,14 @@ const GetUserDetails = () => {
         {/* Search and Filter */}
         <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
 
-          {/* Search */}
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={searchName}
-              onChange={(e) => setSearchName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSearch();
-              }}
-              placeholder="Search quiz by name..."
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-
-            <button
-              onClick={handleSearch}
-              className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
-            >
-              Search
-            </button>
-          </div>
+          {/* Live Search */}
+          <input
+            type="text"
+            value={searchName}
+            onChange={(e) => setSearchName(e.target.value)}
+            placeholder="Search quiz by name..."
+            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          />
 
           {/* Difficulty Filter */}
           <div className="flex flex-wrap items-center gap-2">
@@ -184,7 +168,6 @@ const GetUserDetails = () => {
             ))}
           </div>
         )}
-
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -15,18 +16,30 @@ const QuizBar = ({ author, description, difficulty, name, quizId }) => {
     }
   };
 
+  const difficultyStyle =
+    difficulty === "easy"
+      ? "bg-green-100 text-green-700"
+      : difficulty === "medium"
+      ? "bg-yellow-100 text-yellow-700"
+      : difficulty === "hard"
+      ? "bg-red-100 text-red-700"
+      : "bg-slate-100 text-slate-700";
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="text-lg font-bold text-blue-900">{name}</h2>
-        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold capitalize text-indigo-700">
+
+        <span
+          className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${difficultyStyle}`}
+        >
           {difficulty}
         </span>
       </div>
 
       <p className="mb-6 text-sm text-slate-500">{description}</p>
 
-      <div className="flex items-center gap-3 border-t border-slate-200 pt-4 mt-2">
+      <div className="mt-2 flex items-center gap-3 border-t border-slate-200 pt-4">
         <img
           src={author?.image || "/default-avatar.png"}
           alt={author?.name || "Author"}

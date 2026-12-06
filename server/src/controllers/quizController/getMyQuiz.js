@@ -3,7 +3,7 @@ const fetchingAllQuiz = async (req, res) => {
  const _id=req.user._id;
 
   try {
-    const quizes = await Quiz.find({author:_id}).populate("author", "name email image").sort({ createdAt: -1 });
+    const quizes = await Quiz.find({author:_id}).select("-questions").populate("author", "name email image").sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,

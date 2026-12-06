@@ -27,7 +27,7 @@ const GetInfoUser = async (req, res) => {
       author: userId,
       visibility: "public",
     })
-      .select("name description difficulty questions createdAt")
+      .select("name description difficulty createdAt")
       .sort({ createdAt: -1 })
       .lean();
 
