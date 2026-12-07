@@ -1,9 +1,11 @@
 
 const User = require("../../model/user.model");
 const Quiz = require("../../model/quiz.model");
+const Save = require("../../model/savequiz.model");
 
 const GetInfoUser = async (req, res) => {
   const { userId } = req.body;
+  const currentUserId = req.user._id;
 
   try {
     if (!userId) {
@@ -31,11 +33,29 @@ const GetInfoUser = async (req, res) => {
       .sort({ createdAt: -1 })
       .lean();
 
+    // Fetch current viewer's saved quizzes
+    const savedQuizes = await Save.findOne({
+      userId: currentUserId,
+    })
+      .select("savedQuizzes")
+      .lean();
+
+    // Create Set
+    const savedSet = new Set(
+      (savedQuizes?.savedQuizzes || []).map(id => id.toString())
+    );
+
+    // Attach isSaved
+    const finalQuizzes = quizzes.map(quiz => ({
+      ...quiz,
+      isSaved: savedSet.has(quiz._id.toString()),
+    }));
+
     return res.status(200).json({
       success: true,
       profile: user,
-      quizzes,
-      totalQuizzes: quizzes.length,
+      quizzes: finalQuizzes,
+      totalQuizzes: finalQuizzes.length,
     });
 
   } catch (error) {

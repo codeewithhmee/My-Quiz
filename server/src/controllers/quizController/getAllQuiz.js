@@ -1,20 +1,21 @@
+
 const Quiz = require("../../model/quiz.model");
+const Save = require("../../model/savequiz.model");
 
 const getAllQuiz = async (req, res) => {
+  const userId = req.user._id;
   const limit = 5;
+
   try {
     const { difficulty, name, page, author } = req.query;
     const pageNumber = Math.max(1, Number(page) || 1);
+
     const filter = {
       visibility: "public",
     };
 
-    if (difficulty) {
-      filter.difficulty = difficulty;
-    }
-    if (author) {
-      filter.author = author;
-    }
+    if (difficulty) filter.difficulty = difficulty;
+    if (author) filter.author = author;
 
     if (name?.trim()) {
       filter.name = {
@@ -22,18 +23,33 @@ const getAllQuiz = async (req, res) => {
         $options: "i",
       };
     }
+
     const totalQuizzes = await Quiz.countDocuments(filter);
-   const quizzes = await Quiz.find(filter)
-  .select("_id author description difficulty name")
-  .sort({ createdAt: -1 })
-  .skip((pageNumber - 1) * limit)
-  .limit(limit)
-  .populate("author", "name image isVerified")
-  .lean();
+
+    const quizzes = await Quiz.find(filter)
+      .select("_id author description difficulty name")
+      .sort({ createdAt: -1 })
+      .skip((pageNumber - 1) * limit)
+      .limit(limit)
+      .populate("author", "name image isVerified")
+      .lean();
+
+    const savedQuizes = await Save.findOne({ userId })
+      .select("savedQuizzes")
+      .lean();
+
+    const savedSet = new Set(
+      (savedQuizes?.savedQuizzes || []).map(id => id.toString())
+    );
+
+    const finalQuizzes = quizzes.map(quiz => ({
+      ...quiz,
+      isSaved: savedSet.has(quiz._id.toString()),
+    }));
 
     return res.status(200).json({
       success: true,
-      quizzes:quizzes,
+      quizzes: finalQuizzes,
       pagination: {
         currentPage: pageNumber,
         totalPages: Math.ceil(totalQuizzes / limit),
@@ -41,6 +57,7 @@ const getAllQuiz = async (req, res) => {
         hasNextPage: pageNumber * limit < totalQuizzes,
       },
     });
+
   } catch (error) {
     console.error("Error fetching quizzes:", error);
 

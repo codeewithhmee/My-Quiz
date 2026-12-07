@@ -1,81 +1,65 @@
-
 import React, { useEffect, useState } from "react";
 import Profile_mini from "../components/Profile_mini";
 import MyQuizBar from "../components/MyQuizBar";
+
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Profile = () => {
   const [quizes, setQuizes] = useState([]);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [query, setQuery] = useState("");
   const [difficulty, setDifficulty] = useState("");
 
-  const BASE_URL = "http://localhost:5000";
-
   // Fetch profile and quizzes
   useEffect(() => {
-    const fetch_profile = async () => {
+    const fetchProfile = async () => {
       try {
-        const res = await fetch(
-          `${BASE_URL}/api/quiz/get-my-quizes`,
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
+        const res = await fetch(`${BASE_URL}/api/quiz/get-my-quizes`, {
+          method: "GET",
+          credentials: "include",
+        });
 
         const result = await res.json();
-        console.log("Profile fetch result:", result);
 
-        if (result.success) {
-          setQuizes(result.quizes);
-          setProfile(result.profile);
+        if (!res.ok || !result.success) {
+          throw new Error(result.message || "Failed to load profile");
         }
+
+        setQuizes(result.quizes || []);
+        setProfile(result.profile);
       } catch (error) {
         console.log("Error fetching profile:", error);
+        setLoadError(error.message || "Failed to load profile");
       } finally {
         setLoading(false);
       }
     };
 
-    fetch_profile();
+    fetchProfile();
   }, []);
 
-  // Delete quiz
+  // Delete quiz. Confirmation lives in MyQuizBar; errors are thrown so the card can show them.
   const handleDelete = async (quizId) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this quiz? This action cannot be undone."
-    );
+    const res = await fetch(`${BASE_URL}/api/quiz/delete-quiz/${quizId}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
 
-    if (!confirmDelete) return;
-
+    let result = {};
     try {
-      const res = await fetch(
-        `${BASE_URL}/api/quiz/delete-quiz/${quizId}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        }
-      );
-
-      const result = await res.json();
-
-      if (!res.ok || !result.success) {
-        alert(result.message || "Failed to delete quiz");
-        return;
-      }
-
-      // Remove deleted quiz from state
-      setQuizes((prev) =>
-        prev.filter((quiz) => quiz._id !== quizId)
-      );
-
-      alert("Quiz deleted successfully!");
-    } catch (error) {
-      console.log("Error deleting quiz:", error);
-      alert("Something went wrong while deleting the quiz.");
+      result = await res.json();
+    } catch {
+      // non-JSON response
     }
+
+    if (!res.ok || !result.success) {
+      throw new Error(result.message || "Failed to delete quiz");
+    }
+
+    setQuizes((prev) => prev.filter((quiz) => quiz._id !== quizId));
   };
 
   // Search and filter
@@ -92,19 +76,21 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-gray-500">
-        Loading profile...
-      </div>
+      <div className="py-20 text-center text-gray-500">Loading profile...</div>
+    );
+  }
+
+  if (loadError && !profile) {
+    return (
+      <div className="py-20 text-center text-red-600">{loadError}</div>
     );
   }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-
       {/* Profile Header */}
       {profile && (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-
           <Profile_mini
             name={profile.name}
             image={profile.image}
@@ -117,10 +103,7 @@ const Profile = () => {
             <p className="text-2xl font-bold text-indigo-600">
               {quizes.length}
             </p>
-
-            <p className="text-sm text-gray-500">
-              Quizzes Created
-            </p>
+            <p className="text-sm text-gray-500">Quizzes Created</p>
           </div>
 
           <p className="mt-4 text-sm text-gray-400">
@@ -129,20 +112,15 @@ const Profile = () => {
               ? new Date(profile.createdAt).toLocaleDateString()
               : "Unknown"}
           </p>
-
         </div>
       )}
 
       {/* My Quizzes */}
       <div className="mt-10">
-
-        <h2 className="mb-5 text-xl font-bold text-gray-800">
-          My Quizzes
-        </h2>
+        <h2 className="mb-5 text-xl font-bold text-gray-800">My Quizzes</h2>
 
         {/* Search and Difficulty */}
         <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-
           <input
             type="text"
             placeholder="Search quizzes by name..."
@@ -161,21 +139,18 @@ const Profile = () => {
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
-
         </div>
 
         {/* Quiz List */}
         {quizes.length === 0 ? (
           <div className="rounded-xl bg-gray-50 py-16 text-center">
             <p className="text-gray-500">
-              You haven't created any quizzes yet.
+              You haven&apos;t created any quizzes yet.
             </p>
           </div>
         ) : filteredQuizes.length === 0 ? (
           <div className="rounded-xl bg-gray-50 py-16 text-center">
-            <p className="text-gray-500">
-              No quizzes match your search.
-            </p>
+            <p className="text-gray-500">No quizzes match your search.</p>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -193,7 +168,6 @@ const Profile = () => {
             ))}
           </div>
         )}
-
       </div>
     </div>
   );

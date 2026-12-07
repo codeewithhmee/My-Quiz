@@ -164,6 +164,7 @@ const GetUserDetails = () => {
                 description={quiz.description}
                 difficulty={quiz.difficulty}
                 author={profile}
+                isSaved={quiz.isSaved}
               />
             ))}
           </div>

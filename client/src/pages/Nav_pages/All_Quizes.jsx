@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import QuizBar from "../../components/QuizBar";
 
@@ -41,10 +40,14 @@ const All_Quizes = () => {
         params.set("page", page);
 
         const res = await fetch(
-          `${BASE_URL}/api/quiz/get-all-quizes?${params}`
+          `${BASE_URL}/api/quiz/get-all-quizes?${params}`,
+          {
+            credentials: "include",
+          },
         );
 
         const result = await res.json();
+        console.log(result)
 
         if (!result.success) {
           alert(result.message);
@@ -66,7 +69,6 @@ const All_Quizes = () => {
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-10">
       <div className="mx-auto max-w-7xl">
-
         {/* Header */}
         <div className="mb-8">
           <span className="rounded-full bg-indigo-100 px-4 py-1.5 text-xs font-bold tracking-wider text-indigo-700">
@@ -133,6 +135,7 @@ const All_Quizes = () => {
                   name={quiz.name}
                   quizId={quiz._id}
                   visibility={quiz.visibility}
+                  isSaved={quiz.isSaved}
                 />
               ))}
             </div>
@@ -161,7 +164,6 @@ const All_Quizes = () => {
             </div>
           </>
         )}
-
       </div>
     </div>
   );
