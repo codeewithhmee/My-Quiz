@@ -2,10 +2,12 @@
 const Quiz = require("../../model/quiz.model");
 const tokenModel = require("../../model/privateQuizToken.model");
 const mongoose = require("mongoose");
+const LocalAttempt=require("../../model/localAttempt.modal")
 
 const submitQuiz = async (req, res) => {
   const { quizId } = req.params;
   const { options, token } = req.body;
+  const userId=req.user._id;
 
   try {
     let quiz;
@@ -75,12 +77,22 @@ const submitQuiz = async (req, res) => {
       if (options[index] === correctIndex) {
         score++;
       }
-
+    
       return {
         correctAnswer: correctIndex,
         explanation: question.explanation || ""
       };
     });
+
+      //save to local attempt
+      const localAttempt=await LocalAttempt.create({
+        userId:userId,
+        quizId:quizId,
+        score:score,
+        quizName:quiz.name,
+        totalQuestions: quiz.questions.length,
+      });
+
 
     return res.status(200).json({
       success: true,

@@ -1,10 +1,13 @@
 
 const Quiz = require("../../model/quiz.model");
 const Save = require("../../model/savequiz.model");
+//remove thus
+const makeCluster=require("../Recomdation/makeCluster");
 
 const getAllQuiz = async (req, res) => {
   const userId = req.user._id;
   const limit = 5;
+  const resultd=await makeCluster()
 
   try {
     const { difficulty, name, page, author } = req.query;

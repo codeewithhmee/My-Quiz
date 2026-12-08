@@ -15,7 +15,7 @@ router.post("/generate-quiz", authMiddleware, generateQuiz);
 router.get("/get-my-quizes", authMiddleware, myQuizes);
 router.get("/get-all-quizes", authMiddleware, allQuizes);
 router.post("/:quizId/start", startQuiz);
-router.post("/:quizId/submit", submitQuiz);
+router.post("/:quizId/submit",authMiddleware, submitQuiz);
 router.post("/generate-private-token", authMiddleware, generateTokenPrivate);
 router.delete("/delete-quiz/:quizId", authMiddleware, deleteQuiz);
 router.post("/save", authMiddleware, saveQuiz);

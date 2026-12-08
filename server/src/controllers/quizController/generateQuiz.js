@@ -1,5 +1,8 @@
 
 const Quiz = require("../../model/quiz.model");
+const generateEmbedding = require("../Recomdation/makeEmbeddingVecotr");
+//delete this
+const makecluster=require("../Recomdation/makeCluster")
 
 const generateQuiz = async (req, res) => {
   const {
@@ -10,7 +13,9 @@ const generateQuiz = async (req, res) => {
     questions
   } = req.body;
 
+  // Validate required fields
   if (
+    typeof name !== "string" ||
     !name.trim() ||
     !difficulty ||
     !Array.isArray(questions) ||
@@ -22,14 +27,30 @@ const generateQuiz = async (req, res) => {
     });
   }
 
+  // generate embedding
+  let vector = null;
+
+  try {
+    vector = await generateEmbedding({
+      name: name.trim(),
+      description: description || ""
+    });
+  } catch (error) {
+    console.error("Embedding generation failed:", error.message);
+  }
+  //delete this
+  await makecluster()
+
+  // create quiz
   try {
     const quiz = await Quiz.create({
       author: req.user._id,
-      name,
+      name: name.trim(),
       description,
       difficulty,
       visibility,
-      questions
+      questions,
+      embeddingVector: vector
     });
 
     return res.status(201).json({
@@ -39,9 +60,12 @@ const generateQuiz = async (req, res) => {
     });
 
   } catch (error) {
-    console.log("Error in Creating Quiz:", error);
+    console.error("Error in Creating Quiz:", error);
 
-    if (error.name === "ValidationError" || error.name === "CastError") {
+    if (
+      error.name === "ValidationError" ||
+      error.name === "CastError"
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid quiz data"

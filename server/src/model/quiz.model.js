@@ -31,7 +31,10 @@ const quizSchema = new mongoose.Schema(
       enum: ["public", "private"],
       default: "public"
     },
-
+    embeddingVector:{
+      type:[Number],
+      default:[]
+    },
     questions: [
       {
         topic: {
