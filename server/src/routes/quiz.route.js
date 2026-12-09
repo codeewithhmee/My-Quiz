@@ -8,6 +8,7 @@ const submitQuiz = require("../controllers/quizController/submitQuiz");
 const generateTokenPrivate = require("../controllers/quizController/generateTokenPrivate");
 const deleteQuiz = require("../controllers/quizController/delete.controller");
 const saveQuiz = require("../controllers/quizController/save.controller");
+const getRecomededQuiz=require("../controllers/Recomdation/getQuiz.controller")
 //middleware
 const authMiddleware = require("../middleware/auth.middleware");
 
@@ -19,4 +20,6 @@ router.post("/:quizId/submit",authMiddleware, submitQuiz);
 router.post("/generate-private-token", authMiddleware, generateTokenPrivate);
 router.delete("/delete-quiz/:quizId", authMiddleware, deleteQuiz);
 router.post("/save", authMiddleware, saveQuiz);
+router.get("/get-recom",authMiddleware,getRecomededQuiz)
+
 module.exports = router;
