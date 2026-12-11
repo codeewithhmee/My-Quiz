@@ -1,15 +1,13 @@
 
 const Quiz = require("../../model/quiz.model");
 const Save = require("../../model/savequiz.model");
-//remove thus
-const makeCluster=require("../Recomdation/makeCluster");
+const redisClient = require("../../config/redis");
 
 const getAllQuiz = async (req, res) => {
-  const userId = req.user._id;
-  const limit = 5;
-  const resultd=await makeCluster()
-
   try {
+    const userId = req.user._id;
+    const limit = 5;
+
     const { difficulty, name, page, author } = req.query;
     const pageNumber = Math.max(1, Number(page) || 1);
 
@@ -27,25 +25,50 @@ const getAllQuiz = async (req, res) => {
       };
     }
 
-    const totalQuizzes = await Quiz.countDocuments(filter);
+    const redisKey = `feed:difficulty:${difficulty || "all"}:name:${name?.trim() || "all"}:author:${author || "all"}:page:${pageNumber}`;
 
-    const quizzes = await Quiz.find(filter)
-      .select("_id author description difficulty name")
-      .sort({ createdAt: -1 })
-      .skip((pageNumber - 1) * limit)
-      .limit(limit)
-      .populate("author", "name image isVerified")
-      .lean();
+    let cachedData = null;
+
+    if (redisClient.isReady) {
+      cachedData = await redisClient.get(redisKey);
+    }
+
+    let quizzes;
+    let totalQuizzes;
+
+    if (cachedData) {
+      const data = JSON.parse(cachedData);
+      quizzes = data.quizzes;
+      totalQuizzes = data.totalQuizzes;
+    } else {
+      totalQuizzes = await Quiz.countDocuments(filter);
+
+      quizzes = await Quiz.find(filter)
+        .select("_id author description difficulty name")
+        .sort({ createdAt: -1 })
+        .skip((pageNumber - 1) * limit)
+        .limit(limit)
+        .populate("author", "name image isVerified")
+        .lean();
+
+      if (redisClient.isReady) {
+        await redisClient.set(
+          redisKey,
+          JSON.stringify({ quizzes, totalQuizzes }),
+          { EX: 60 }
+        );
+      }
+    }
 
     const savedQuizes = await Save.findOne({ userId })
       .select("savedQuizzes")
       .lean();
 
     const savedSet = new Set(
-      (savedQuizes?.savedQuizzes || []).map(id => id.toString())
+      (savedQuizes?.savedQuizzes || []).map((id) => id.toString()),
     );
 
-    const finalQuizzes = quizzes.map(quiz => ({
+    const finalQuizzes = quizzes.map((quiz) => ({
       ...quiz,
       isSaved: savedSet.has(quiz._id.toString()),
     }));
@@ -60,7 +83,6 @@ const getAllQuiz = async (req, res) => {
         hasNextPage: pageNumber * limit < totalQuizzes,
       },
     });
-
   } catch (error) {
     console.error("Error fetching quizzes:", error);
 
