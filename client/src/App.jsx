@@ -25,6 +25,9 @@ import MyLobbies from "./pages/Nav_pages/MyLobbies";
 
 import GetUserDetails from "./pages/Nav_pages/GetUserDetails";
 
+import ChooseQuestion from "./pages/Nav_pages/ChooseQuestion";
+import Select_question_text from "./pages/Nav_pages/Select_question_text";
+
 
 function App() {
   return (
@@ -51,6 +54,8 @@ function App() {
 
         <Route path="profile" element={<Profile />} />
 
+        <Route path="choose-question" element={<ChooseQuestion/>}/>
+        <Route path="coustom-text" element={<Select_question_text/>}/>
       </Route>
 
       <Route path="/login" element={<Login />} />

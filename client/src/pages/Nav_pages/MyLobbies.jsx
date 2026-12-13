@@ -215,7 +215,7 @@ const MyLobbies = () => {
                   >
                     {copiedLobby === lobby._id
                       ? "✓ Invite Link Copied"
-                      : "📋 Copy Invite Link"}
+                      : " Copy Invite Link"}
                   </button>
                 )}
               </div>
