@@ -24,7 +24,7 @@ const forgotPassword = async (req, res) => {
     }
 
     const storedOtp = await redisClient.get(`otp-forgot:${email}`);
-
+console.log(storedOtp, String(otp))
     if (!storedOtp || storedOtp !== String(otp)) {
       return res.status(400).json({
         success: false,

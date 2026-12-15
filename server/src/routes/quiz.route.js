@@ -12,6 +12,7 @@ const getRecomededQuiz=require("../controllers/Recomdation/getQuiz.controller")
 // const fetchSpecificQuestion=require("../controllers/quizEngine/fetch.controller")
 const addSpecificQuestion=require("../controllers/quizEngine/add.controller")
 const fetchSpecificQuiz=require("../controllers/quizEngine/fetch.controller")
+const fetchSave=require("../controllers/quizController/fetch_save.controller")
 //middleware
 const authMiddleware = require("../middleware/auth.middleware");
 
@@ -26,5 +27,6 @@ router.post("/save", authMiddleware, saveQuiz);
 router.get("/get-recom",authMiddleware,getRecomededQuiz)
 router.post("/add-specific",authMiddleware,addSpecificQuestion)//make admin later or remove this oruter later
 router.post("/get-specific",fetchSpecificQuiz);
+router.get("/get-myquiz",authMiddleware,fetchSave)
 
 module.exports = router;

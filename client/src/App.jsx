@@ -28,6 +28,10 @@ import GetUserDetails from "./pages/Nav_pages/GetUserDetails";
 import ChooseQuestion from "./pages/Nav_pages/ChooseQuestion";
 import Select_question_text from "./pages/Nav_pages/Select_question_text";
 
+import ForgotPassword from "./pages/Nav_pages/ForgotPassword";
+import ChangePassword from "./pages/auth/ChangePassword";
+
+import SeeSaved from "./pages/Nav_pages/SeeSaved";
 
 function App() {
   return (
@@ -56,6 +60,10 @@ function App() {
 
         <Route path="choose-question" element={<ChooseQuestion/>}/>
         <Route path="coustom-text" element={<Select_question_text/>}/>
+
+        <Route path="forgot-password" element={<ForgotPassword/>}/>
+        <Route path="change-password" element={<ChangePassword/>}/>
+        <Route path="saved" element={<SeeSaved/>}/>
       </Route>
 
       <Route path="/login" element={<Login />} />

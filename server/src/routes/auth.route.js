@@ -16,6 +16,8 @@ const login_controller = require("../controllers/authController/login.controller
 const verifyUser = require("../controllers/authController/verify.controller");
 const logout = require("../controllers/authController/logout.controller");
 
+const chnagePass=require("../controllers/authController/chnagepassword.controller")
+
 // Middleware
 const upload = require("../middleware/multer");
 const rateLimiter = require("../utils/rateLimiter");
@@ -38,5 +40,11 @@ router.post("/verify-user", verifyUser);
 // Forgot password
 router.post("/send-otp-forgot", rateLimiter, sendOtpForgot);
 router.post("/forgot-password", rateLimiter, forgotPassword);
+////middleware
+const authMiddleware=require("../middleware/auth.middleware")
+
+//chnage password
+router.post("/chnage-password",authMiddleware,chnagePass)
+
 
 module.exports = router;

@@ -24,19 +24,28 @@ const ICONS = {
   plus: "M12 4v16m8-8H4",
   join: "M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3",
   lock: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
+  key: "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z",
   myLobbies: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
   choose: "M4 6h10M4 12h7M4 18h7M14 16l2 2 4-4",
+  saved: "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z",
   chevron: "M19 9l-7 7-7-7",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "M6 18L18 6M6 6l12 12",
   search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
 };
 
+// `also` = extra paths that should keep this link highlighted
 const MAIN_LINKS = [
   { label: "Overview", to: "/dashboard/overview", icon: ICONS.overview },
   { label: "All Quizzes", to: "/dashboard/all-quizzes", icon: ICONS.quizzes },
   { label: "My Tests", to: "/dashboard/my-tests", icon: ICONS.myTests },
-  { label: "Practice", to: "/dashboard/choose-question", icon: ICONS.choose },
+  {
+    label: "Practice",
+    to: "/dashboard/choose-question",
+    icon: ICONS.choose,
+    also: ["/dashboard/coustom-text"],
+  },
+  { label: "Saved", to: "/dashboard/saved", icon: ICONS.saved },
 ];
 
 const LOBBY_LINKS = [
@@ -46,8 +55,13 @@ const LOBBY_LINKS = [
   { label: "My Lobbies", to: "/dashboard/my-lobbies", icon: ICONS.myLobbies },
 ];
 
+const ACCOUNT_LINKS = [
+  { label: "Change Password", to: "/dashboard/change-password", icon: ICONS.lock },
+  { label: "Forgot Password", to: "/dashboard/forgot-password", icon: ICONS.key },
+];
+
 const desktopLinkClass = ({ isActive }) =>
-  `group flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
+  `group flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
     isActive
       ? "bg-indigo-50 text-indigo-700 shadow-sm"
       : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
@@ -65,17 +79,26 @@ const NavBar = ({ user }) => {
   const { pathname } = useLocation();
 
   const [lobbyOpen, setLobbyOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const lobbyRef = useRef(null);
+  const accountRef = useRef(null);
 
   const lobbyActive =
     LOBBY_LINKS.some((l) => pathname === l.to) ||
-    pathname.startsWith("/dashboard/lobby/");
+    pathname.startsWith("/dashboard/lobby/") ||
+    pathname.endsWith("/realquiz-start");
+
+  const accountActive = ACCOUNT_LINKS.some((l) => pathname === l.to);
+
+  const isLinkActive = (link, isActive) =>
+    isActive || Boolean(link.also?.includes(pathname));
 
   useEffect(() => {
     setLobbyOpen(false);
+    setAccountOpen(false);
     setMobileOpen(false);
     setSearchOpen(false);
   }, [pathname]);
@@ -93,11 +116,15 @@ const NavBar = ({ user }) => {
       if (lobbyRef.current && !lobbyRef.current.contains(e.target)) {
         setLobbyOpen(false);
       }
+      if (accountRef.current && !accountRef.current.contains(e.target)) {
+        setAccountOpen(false);
+      }
     };
 
     const onKey = (e) => {
       if (e.key === "Escape") {
         setLobbyOpen(false);
+        setAccountOpen(false);
         setMobileOpen(false);
         setSearchOpen(false);
       }
@@ -131,7 +158,7 @@ const NavBar = ({ user }) => {
 
           {/* Logo */}
           <button
-            onClick={() => navigate("/dashboard")}
+            onClick={() => navigate("/dashboard/overview")}
             className="group flex shrink-0 items-center gap-2"
             aria-label="Go to dashboard"
           >
@@ -143,10 +170,16 @@ const NavBar = ({ user }) => {
             </span>
           </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden flex-1 items-center gap-1 md:flex md:pl-5">
+          {/* Desktop Navigation (xl and up, all names visible) */}
+          <div className="hidden flex-1 items-center gap-0.5 xl:flex xl:pl-4">
             {MAIN_LINKS.map((link) => (
-              <NavLink key={link.to} to={link.to} className={desktopLinkClass}>
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  desktopLinkClass({ isActive: isLinkActive(link, isActive) })
+                }
+              >
                 <Icon d={link.icon} className="h-[17px] w-[17px]" />
                 {link.label}
               </NavLink>
@@ -158,7 +191,7 @@ const NavBar = ({ user }) => {
                 onClick={() => setLobbyOpen((prev) => !prev)}
                 aria-haspopup="menu"
                 aria-expanded={lobbyOpen}
-                className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
                   lobbyActive || lobbyOpen
                     ? "bg-indigo-50 text-indigo-700"
                     : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
@@ -202,17 +235,17 @@ const NavBar = ({ user }) => {
           {/* Right Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
 
-            {/* Desktop Search */}
-            <div className="hidden w-52 lg:block xl:w-64">
+            {/* Desktop Search (2xl and up) */}
+            <div className="hidden w-64 2xl:block">
               <SearchUser />
             </div>
 
-            {/* Mobile/Tablet Search */}
+            {/* Search button (below 2xl) */}
             <button
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Search users"
               aria-expanded={searchOpen}
-              className={`rounded-xl p-2.5 transition lg:hidden ${
+              className={`rounded-xl p-2.5 transition 2xl:hidden ${
                 searchOpen
                   ? "bg-indigo-50 text-indigo-700"
                   : "text-gray-500 hover:bg-gray-100"
@@ -231,6 +264,47 @@ const NavBar = ({ user }) => {
               <span className="hidden sm:inline">Create Quiz</span>
             </button>
 
+            {/* Account dropdown (desktop) */}
+            <div className="relative hidden xl:block" ref={accountRef}>
+              <button
+                onClick={() => setAccountOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                aria-label="Account settings"
+                title="Account settings"
+                className={`rounded-xl p-2.5 transition ${
+                  accountActive || accountOpen
+                    ? "bg-indigo-50 text-indigo-700"
+                    : "text-gray-500 hover:bg-gray-100"
+                }`}
+              >
+                <Icon d={ICONS.lock} className="h-[18px] w-[18px]" />
+              </button>
+
+              {accountOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full z-50 mt-3 w-56 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl shadow-gray-200/70 animate-in fade-in slide-in-from-top-2 duration-200"
+                >
+                  <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400">
+                    Account
+                  </p>
+
+                  {ACCOUNT_LINKS.map((link) => (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      role="menuitem"
+                      className={menuItemClass}
+                    >
+                      <Icon d={link.icon} className="h-[17px] w-[17px]" />
+                      {link.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Profile */}
             {user ? (
               <NavLink
@@ -239,7 +313,7 @@ const NavBar = ({ user }) => {
                 title="Profile"
               >
                 {avatar}
-                <div className="hidden min-w-0 flex-col xl:flex">
+                <div className="hidden min-w-0 flex-col 2xl:flex">
                   <span className="max-w-32 truncate text-sm font-bold text-gray-800">
                     {user.name || "User"}
                   </span>
@@ -252,21 +326,21 @@ const NavBar = ({ user }) => {
               <div className="h-9 w-9 animate-pulse rounded-full bg-gray-200" />
             )}
 
-            {/* Mobile Menu */}
+            {/* Mobile Menu (below xl) */}
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               aria-expanded={mobileOpen}
-              className="rounded-xl p-2.5 text-gray-600 transition hover:bg-gray-100 md:hidden"
+              className="rounded-xl p-2.5 text-gray-600 transition hover:bg-gray-100 xl:hidden"
             >
               <Icon d={ICONS.menu} />
             </button>
           </div>
         </nav>
 
-        {/* Search Row */}
+        {/* Search Row (below 2xl) */}
         {searchOpen && (
-          <div className="border-t border-gray-100 bg-white px-4 py-3 sm:px-6 lg:hidden">
+          <div className="border-t border-gray-100 bg-white px-4 py-3 sm:px-6 2xl:hidden">
             <SearchUser compact autoFocus onSelect={() => setSearchOpen(false)} />
           </div>
         )}
@@ -276,7 +350,7 @@ const NavBar = ({ user }) => {
       <div
         onClick={() => setMobileOpen(false)}
         aria-hidden="true"
-        className={`fixed inset-0 z-40 bg-gray-950/40 backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-40 bg-gray-950/40 backdrop-blur-[2px] transition-opacity duration-300 xl:hidden ${
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -285,7 +359,7 @@ const NavBar = ({ user }) => {
       <aside
         aria-label="Mobile navigation"
         aria-hidden={!mobileOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85%] flex-col border-r border-gray-100 bg-white shadow-2xl transition-transform duration-300 ease-out md:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85%] flex-col border-r border-gray-100 bg-white shadow-2xl transition-transform duration-300 ease-out xl:hidden ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -321,7 +395,9 @@ const NavBar = ({ user }) => {
               <NavLink
                 key={link.to}
                 to={link.to}
-                className={menuItemClass}
+                className={({ isActive }) =>
+                  menuItemClass({ isActive: isLinkActive(link, isActive) })
+                }
               >
                 <Icon d={link.icon} className="h-[18px] w-[18px]" />
                 {link.label}
@@ -337,6 +413,25 @@ const NavBar = ({ user }) => {
 
           <div className="space-y-1">
             {LOBBY_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={menuItemClass}
+              >
+                <Icon d={link.icon} className="h-[18px] w-[18px]" />
+                {link.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="my-5 border-t border-gray-100" />
+
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400">
+            Account
+          </p>
+
+          <div className="space-y-1">
+            {ACCOUNT_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
