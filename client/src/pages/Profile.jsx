@@ -96,6 +96,7 @@ const Profile = () => {
             image={profile.image}
             email={profile.email}
             isVerified={profile.isVerified}
+            userId={profile._id}
           />
 
           {/* Statistics */}

@@ -33,6 +33,8 @@ import ChangePassword from "./pages/auth/ChangePassword";
 
 import SeeSaved from "./pages/Nav_pages/SeeSaved";
 
+import UserStatus from "./pages/Nav_pages/UserStatus";
+
 function App() {
   return (
     <Routes>
@@ -64,6 +66,8 @@ function App() {
         <Route path="forgot-password" element={<ForgotPassword/>}/>
         <Route path="change-password" element={<ChangePassword/>}/>
         <Route path="saved" element={<SeeSaved/>}/>
+
+        <Route path="user-status" element={<UserStatus/>}/>
       </Route>
 
       <Route path="/login" element={<Login />} />

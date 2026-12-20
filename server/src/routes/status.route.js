@@ -4,7 +4,9 @@ const authMiddleware=require("../middleware/auth.middleware")
 
 const Post=require("../controllers/Status/Post.controller")
 const Get=require("../controllers/Status/Get.controller")
+const fetchSpecificUserStatus=require("../controllers/Status/fetchSpecificPerson.controller")
 
 router.post('/post',authMiddleware,Post);
-router.get('/get',Get)
+router.get('/get',Get);
+router.post('/get-specific-user-status',fetchSpecificUserStatus);
 module.exports=router;

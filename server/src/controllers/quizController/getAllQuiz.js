@@ -1,7 +1,6 @@
 
 const Quiz = require("../../model/quiz.model");
 const Save = require("../../model/savequiz.model");
-const redisClient = require("../../config/redis");
 
 const getAllQuiz = async (req, res) => {
   try {
@@ -25,47 +24,22 @@ const getAllQuiz = async (req, res) => {
       };
     }
 
-    const redisKey = `feed:difficulty:${difficulty || "all"}:name:${name?.trim() || "all"}:author:${author || "all"}:page:${pageNumber}`;
+    const totalQuizzes = await Quiz.countDocuments(filter);
 
-    let cachedData = null;
-
-    if (redisClient.isReady) {
-      cachedData = await redisClient.get(redisKey);
-    }
-
-    let quizzes;
-    let totalQuizzes;
-
-    if (cachedData) {
-      const data = JSON.parse(cachedData);
-      quizzes = data.quizzes;
-      totalQuizzes = data.totalQuizzes;
-    } else {
-      totalQuizzes = await Quiz.countDocuments(filter);
-
-      quizzes = await Quiz.find(filter)
-        .select("_id author description difficulty name")
-        .sort({ createdAt: -1 })
-        .skip((pageNumber - 1) * limit)
-        .limit(limit)
-        .populate("author", "name image isVerified")
-        .lean();
-
-      if (redisClient.isReady) {
-        await redisClient.set(
-          redisKey,
-          JSON.stringify({ quizzes, totalQuizzes }),
-          { EX: 60 }
-        );
-      }
-    }
+    const quizzes = await Quiz.find(filter)
+      .select("_id author description difficulty name")
+      .sort({ createdAt: -1 })
+      .skip((pageNumber - 1) * limit)
+      .limit(limit)
+      .populate("author", "name image isVerified")
+      .lean();
 
     const savedQuizes = await Save.findOne({ userId })
       .select("savedQuizzes")
       .lean();
 
     const savedSet = new Set(
-      (savedQuizes?.savedQuizzes || []).map((id) => id.toString()),
+      (savedQuizes?.savedQuizzes || []).map((id) => id.toString())
     );
 
     const finalQuizzes = quizzes.map((quiz) => ({
@@ -83,6 +57,7 @@ const getAllQuiz = async (req, res) => {
         hasNextPage: pageNumber * limit < totalQuizzes,
       },
     });
+
   } catch (error) {
     console.error("Error fetching quizzes:", error);
 

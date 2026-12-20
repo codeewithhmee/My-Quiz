@@ -9,10 +9,12 @@ const generateTokenPrivate = require("../controllers/quizController/generateToke
 const deleteQuiz = require("../controllers/quizController/delete.controller");
 const saveQuiz = require("../controllers/quizController/save.controller");
 const getRecomededQuiz=require("../controllers/Recomdation/getQuiz.controller")
-// const fetchSpecificQuestion=require("../controllers/quizEngine/fetch.controller")
 const addSpecificQuestion=require("../controllers/quizEngine/add.controller")
 const fetchSpecificQuiz=require("../controllers/quizEngine/fetch.controller")
 const fetchSave=require("../controllers/quizController/fetch_save.controller")
+const chnageQuizName=require("../controllers/quizController/changeQuizName.controller")
+const changeVisibility=require("../controllers/Visibility/change.controller")
+
 //middleware
 const authMiddleware = require("../middleware/auth.middleware");
 
@@ -28,5 +30,7 @@ router.get("/get-recom",authMiddleware,getRecomededQuiz)
 router.post("/add-specific",authMiddleware,addSpecificQuestion)//make admin later or remove this oruter later
 router.post("/get-specific",fetchSpecificQuiz);
 router.get("/get-myquiz",authMiddleware,fetchSave)
+router.patch("/change-quiz-name",authMiddleware,chnageQuizName)
+router.post("/change-visibility",authMiddleware,changeVisibility)
 
 module.exports = router;

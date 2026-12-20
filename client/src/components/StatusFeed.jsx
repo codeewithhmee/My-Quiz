@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const BASE_URL = "http://localhost:5000";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const READ_LIMIT = 200;
 
 const inputClass =
@@ -8,7 +9,11 @@ const inputClass =
 
 const formatDate = (date) => new Date(date).toLocaleString();
 
-const StatusFeed = () => {
+// Without userId: community feed. With userId: only that user's posts.
+const StatusFeed = ({ userId }) => {
+  const navigate = useNavigate();
+  const isUserView = Boolean(userId);
+
   const [statuses, setStatuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,10 +30,16 @@ const StatusFeed = () => {
     try {
       setError("");
 
-      const response = await fetch(`${BASE_URL}/api/status/get`, {
-        method: "GET",
-        credentials: "include",
-      });
+      const response = isUserView
+        ? await fetch(`${BASE_URL}/api/status/get-specific-user-status`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId }),
+          })
+        : await fetch(`${BASE_URL}/api/status/get`, {
+            credentials: "include",
+          });
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -45,7 +56,11 @@ const StatusFeed = () => {
 
   useEffect(() => {
     fetchStatuses();
-  }, []);
+  }, [userId]);
+
+  const openUser = (id) => {
+    if (id) navigate("/user-status", { state: { userId: id } });
+  };
 
   const openModal = () => {
     setPostError("");
@@ -111,17 +126,19 @@ const StatusFeed = () => {
   return (
     <>
       {/* Actions */}
-      <section className="flex items-center justify-between gap-3 py-6">
-        <p className="text-sm text-slate-600">Have something to share?</p>
+      {!isUserView && (
+        <section className="flex items-center justify-between gap-3 py-6">
+          <p className="text-sm text-slate-600">Have something to share?</p>
 
-        <button
-          type="button"
-          onClick={openModal}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
-        >
-          Create post
-        </button>
-      </section>
+          <button
+            type="button"
+            onClick={openModal}
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+          >
+            Create post
+          </button>
+        </section>
+      )}
 
       {/* Create Post Modal */}
       {showModal && (
@@ -211,7 +228,7 @@ const StatusFeed = () => {
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mb-6 flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           <span>{error}</span>
           <button
@@ -224,17 +241,29 @@ const StatusFeed = () => {
         </div>
       )}
 
-      {/* Community Feed */}
+      {/* Feed */}
       <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-base font-semibold">Community updates</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold">
+            {isUserView ? "Posts" : "Community updates"}
+          </h2>
+
+          {isUserView && !loading && !error && (
+            <span className="text-sm text-slate-500">
+              {statuses.length} {statuses.length === 1 ? "post" : "posts"}
+            </span>
+          )}
+        </div>
 
         {loading ? (
           <p className="py-10 text-sm text-slate-500">Loading updates...</p>
-        ) : statuses.length === 0 ? (
+        ) : error && statuses.length === 0 ? null : statuses.length === 0 ? (
           <div className="py-10">
             <p className="text-sm font-medium">No updates yet</p>
             <p className="mt-1 text-sm text-slate-500">
-              Publish the first one using the button above.
+              {isUserView
+                ? "This user hasn't shared any updates yet."
+                : "Publish the first one using the button above."}
             </p>
           </div>
         ) : (
@@ -246,7 +275,12 @@ const StatusFeed = () => {
               return (
                 <li key={status._id} className="py-6">
                   {/* Publisher */}
-                  <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openUser(status.author?._id)}
+                    disabled={isUserView}
+                    className="flex w-full items-center gap-3 text-left enabled:cursor-pointer"
+                  >
                     <img
                       src={status.author?.image || "/default-avatar.png"}
                       alt={status.author?.name || "User"}
@@ -272,7 +306,7 @@ const StatusFeed = () => {
                         {formatDate(status.createdAt)}
                       </time>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Topic */}
                   <h3 className="mt-4 text-lg font-semibold leading-snug tracking-tight text-slate-900">

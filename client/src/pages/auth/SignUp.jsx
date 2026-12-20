@@ -32,7 +32,11 @@ const SignUp = () => {
         },
         body: JSON.stringify({ email: email }),
       });
+      console.log("res",res)
+
       const result = await res.json();
+      console.log("result",result)
+
       setOtpmessage(result ? result.message : "");
     } catch (error) {
       console.log(error);
@@ -50,6 +54,7 @@ const SignUp = () => {
       });
 
       const result = await res.json();
+    
        window.location.href=result.url;
 
     } catch (error) {

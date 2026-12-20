@@ -1,11 +1,14 @@
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import Profile_mini from "../../components/Profile_mini";
 import QuizBar from "../../components/QuizBar";
 
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 const GetUserDetails = () => {
   const { userId } = useParams();
+  const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
   const [quizzes, setQuizzes] = useState([]);
@@ -22,11 +25,13 @@ const GetUserDetails = () => {
         setError("");
 
         const response = await fetch(
-          "http://localhost:5000/api/profile/user-info",
+          `${BASE_URL}/api/profile/user-info`,
           {
             method: "POST",
             credentials: "include",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+            },
             body: JSON.stringify({ userId }),
           }
         );
@@ -39,18 +44,24 @@ const GetUserDetails = () => {
 
         setProfile(data.profile);
         setQuizzes(data.quizzes || []);
+
       } catch (error) {
-        console.error(error);
+        console.error("Fetch user details:", error);
         setError(error.message);
       } finally {
         setLoading(false);
       }
     };
 
-    if (userId) fetchUserDetails();
+    if (userId) {
+      fetchUserDetails();
+    } else {
+      setError("User ID not found.");
+      setLoading(false);
+    }
   }, [userId]);
 
-  // Live search and difficulty filtering
+  // Search and difficulty filtering
   const filteredQuizzes = quizzes.filter((quiz) => {
     const matchesName = quiz.name
       ?.toLowerCase()
@@ -62,6 +73,7 @@ const GetUserDetails = () => {
     return matchesName && matchesDifficulty;
   });
 
+  // Loading
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -72,14 +84,23 @@ const GetUserDetails = () => {
     );
   }
 
+  // Error
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
         <p className="text-red-500">{error}</p>
+
+        <button
+          onClick={() => navigate("/")}
+          className="rounded-xl bg-indigo-600 px-5 py-2 text-white hover:bg-indigo-700"
+        >
+          Go Home
+        </button>
       </div>
     );
   }
 
+  // User not found
   if (!profile) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -99,6 +120,7 @@ const GetUserDetails = () => {
             image={profile.image}
             email={profile.email}
             isVerified={profile.isVerified}
+            userId={profile._id}
           />
         </div>
 
@@ -116,7 +138,7 @@ const GetUserDetails = () => {
         {/* Search and Filter */}
         <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
 
-          {/* Live Search */}
+          {/* Search */}
           <input
             type="text"
             value={searchName}
@@ -169,6 +191,7 @@ const GetUserDetails = () => {
             ))}
           </div>
         )}
+
       </div>
     </div>
   );
