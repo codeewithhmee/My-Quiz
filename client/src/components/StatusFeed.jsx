@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -9,7 +10,6 @@ const inputClass =
 
 const formatDate = (date) => new Date(date).toLocaleString();
 
-// Without userId: community feed. With userId: only that user's posts.
 const StatusFeed = ({ userId }) => {
   const navigate = useNavigate();
   const isUserView = Boolean(userId);
@@ -17,6 +17,9 @@ const StatusFeed = ({ userId }) => {
   const [statuses, setStatuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [isMe, setIsMe] = useState(false);
+  const [deleting, setDeleting] = useState(null);
 
   const [showModal, setShowModal] = useState(false);
   const [topic, setTopic] = useState("");
@@ -40,6 +43,7 @@ const StatusFeed = ({ userId }) => {
         : await fetch(`${BASE_URL}/api/status/get`, {
             credentials: "include",
           });
+
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -47,6 +51,7 @@ const StatusFeed = ({ userId }) => {
       }
 
       setStatuses(data.statuses || []);
+      setIsMe(data.isMe || false);
     } catch (err) {
       setError(err.message || "Something went wrong");
     } finally {
@@ -55,11 +60,12 @@ const StatusFeed = ({ userId }) => {
   };
 
   useEffect(() => {
+    setLoading(true);
     fetchStatuses();
   }, [userId]);
 
   const openUser = (id) => {
-    if (id) navigate("/user-status", { state: { userId: id } });
+    if (id) navigate("/dashboard/user-status", { state: { userId: id } });
   };
 
   const openModal = () => {
@@ -73,6 +79,7 @@ const StatusFeed = ({ userId }) => {
 
   const handlePost = async (e) => {
     e.preventDefault();
+
     if (!topic.trim() || !text.trim()) return;
 
     try {
@@ -83,8 +90,12 @@ const StatusFeed = ({ userId }) => {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: topic.trim(), text: text.trim() }),
+        body: JSON.stringify({
+          topic: topic.trim(),
+          text: text.trim(),
+        }),
       });
+
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -94,6 +105,7 @@ const StatusFeed = ({ userId }) => {
       setTopic("");
       setText("");
       setShowModal(false);
+
       await fetchStatuses();
     } catch (err) {
       setPostError(err.message || "Something went wrong");
@@ -102,16 +114,49 @@ const StatusFeed = ({ userId }) => {
     }
   };
 
+  const handleDelete = async (statusId) => {
+    if (!window.confirm("Are you sure you want to delete this status?")) {
+      return;
+    }
+
+    try {
+      setDeleting(statusId);
+
+      const response = await fetch(`${BASE_URL}/api/status/delete`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ statusId }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete status");
+      }
+
+      await fetchStatuses();
+    } catch (err) {
+      alert(err.message || "Something went wrong");
+    } finally {
+      setDeleting(null);
+    }
+  };
+
   const toggleExpanded = (id) =>
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
 
-  // Escape key + scroll lock while the modal is open
   useEffect(() => {
     if (!showModal) return;
 
     const onKeyDown = (e) => {
-      if (e.key === "Escape" && !posting) setShowModal(false);
+      if (e.key === "Escape" && !posting) {
+        setShowModal(false);
+      }
     };
+
     document.addEventListener("keydown", onKeyDown);
 
     const previousOverflow = document.body.style.overflow;
@@ -125,10 +170,11 @@ const StatusFeed = ({ userId }) => {
 
   return (
     <>
-      {/* Actions */}
       {!isUserView && (
         <section className="flex items-center justify-between gap-3 py-6">
-          <p className="text-sm text-slate-600">Have something to share?</p>
+          <p className="text-sm text-slate-600">
+            Have something to share?
+          </p>
 
           <button
             type="button"
@@ -140,7 +186,6 @@ const StatusFeed = ({ userId }) => {
         </section>
       )}
 
-      {/* Create Post Modal */}
       {showModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
@@ -176,7 +221,10 @@ const StatusFeed = ({ userId }) => {
                 onChange={(e) => setTopic(e.target.value)}
                 maxLength={50}
                 autoFocus
-                className={inputClass.replace("text-sm", "text-base font-medium")}
+                className={inputClass.replace(
+                  "text-sm",
+                  "text-base font-medium"
+                )}
               />
 
               <textarea
@@ -198,7 +246,9 @@ const StatusFeed = ({ userId }) => {
               )}
 
               <div className="flex items-center justify-between pt-1">
-                <p className="text-xs text-slate-400">{text.length}/1000</p>
+                <p className="text-xs text-slate-400">
+                  {text.length}/1000
+                </p>
 
                 <div className="flex items-center gap-2">
                   <button
@@ -224,16 +274,19 @@ const StatusFeed = ({ userId }) => {
         </div>
       )}
 
-      {/* Feed error */}
       {error && (
         <div
           role="alert"
           className="mb-6 flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           <span>{error}</span>
+
           <button
             type="button"
-            onClick={fetchStatuses}
+            onClick={() => {
+              setLoading(true);
+              fetchStatuses();
+            }}
             className="font-medium underline underline-offset-2"
           >
             Retry
@@ -241,7 +294,6 @@ const StatusFeed = ({ userId }) => {
         </div>
       )}
 
-      {/* Feed */}
       <section className="border-t border-slate-200 pt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">
@@ -256,10 +308,13 @@ const StatusFeed = ({ userId }) => {
         </div>
 
         {loading ? (
-          <p className="py-10 text-sm text-slate-500">Loading updates...</p>
+          <p className="py-10 text-sm text-slate-500">
+            Loading updates...
+          </p>
         ) : error && statuses.length === 0 ? null : statuses.length === 0 ? (
           <div className="py-10">
             <p className="text-sm font-medium">No updates yet</p>
+
             <p className="mt-1 text-sm text-slate-500">
               {isUserView
                 ? "This user hasn't shared any updates yet."
@@ -274,7 +329,6 @@ const StatusFeed = ({ userId }) => {
 
               return (
                 <li key={status._id} className="py-6">
-                  {/* Publisher */}
                   <button
                     type="button"
                     onClick={() => openUser(status.author?._id)}
@@ -308,12 +362,10 @@ const StatusFeed = ({ userId }) => {
                     </div>
                   </button>
 
-                  {/* Topic */}
                   <h3 className="mt-4 text-lg font-semibold leading-snug tracking-tight text-slate-900">
                     {status.topic}
                   </h3>
 
-                  {/* Content */}
                   <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
                     {isLong && !isOpen
                       ? `${status.text.slice(0, READ_LIMIT).trimEnd()}...`
@@ -327,6 +379,17 @@ const StatusFeed = ({ userId }) => {
                       className="mt-2 text-sm font-medium text-slate-900 underline underline-offset-2 transition hover:text-slate-600"
                     >
                       {isOpen ? "Show less" : "Continue reading"}
+                    </button>
+                  )}
+
+                  {isUserView && isMe && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(status._id)}
+                      disabled={deleting === status._id}
+                      className="mt-3 block text-sm font-medium text-red-600 transition hover:text-red-800 disabled:opacity-50"
+                    >
+                      {deleting === status._id ? "Deleting..." : "Delete"}
                     </button>
                   )}
                 </li>

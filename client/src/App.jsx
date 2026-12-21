@@ -35,6 +35,8 @@ import SeeSaved from "./pages/Nav_pages/SeeSaved";
 
 import UserStatus from "./pages/Nav_pages/UserStatus";
 
+import UpdateProfile from "./pages/Nav_pages/UpdateProfile";
+
 function App() {
   return (
     <Routes>
@@ -68,6 +70,8 @@ function App() {
         <Route path="saved" element={<SeeSaved/>}/>
 
         <Route path="user-status" element={<UserStatus/>}/>
+
+        <Route path="update-profile" element={<UpdateProfile/>}/>
       </Route>
 
       <Route path="/login" element={<Login />} />
