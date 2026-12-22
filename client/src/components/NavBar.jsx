@@ -3,6 +3,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import SearchUser from "./SearchUser";
 
+const BASE_URL = "http://localhost:5000";
+
 const LOGO =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZHzNm1uYXXt3aLeDM6iGeXj9CYZBz0xtbokBXks41DA&s=10";
 
@@ -28,34 +30,53 @@ const Icon = ({ d, className = "h-5 w-5" }) => (
 const ICONS = {
   overview:
     "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+
   quizzes:
     "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+
   tests:
     "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
+
   practice:
     "M4 6h10M4 12h7M4 18h7M14 16l2 2 4-4",
+
   saved:
     "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z",
+
   users:
     "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
+
   plus: "M12 4v16m8-8H4",
+
   join:
     "M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3",
+
   lock:
     "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
+
   key:
     "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z",
+
   lobby:
     "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
+
   about:
     "M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z",
+
   profile:
     "M20 21a8 8 0 00-16 0m12-14a4 4 0 11-8 0 4 4 0 018 0z",
+
   search:
     "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+
   chevron: "M19 9l-7 7-7-7",
+
   menu: "M4 6h16M4 12h16M4 18h16",
+
   close: "M6 18L18 6M6 6l12 12",
+
+  logout:
+    "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9",
 };
 
 const MAIN_LINKS = [
@@ -85,11 +106,6 @@ const MAIN_LINKS = [
     to: "/dashboard/saved",
     icon: ICONS.saved,
   },
-  // {
-  //   label: "About",
-  //   to: "/dashboard/about",
-  //   icon: ICONS.about,
-  // },
 ];
 
 const LOBBY_LINKS = [
@@ -167,7 +183,9 @@ const NavIcon = ({ d, active }) => (
   <Icon
     d={d}
     className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-      active ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-700"
+      active
+        ? "text-indigo-600"
+        : "text-slate-400 group-hover:text-slate-700"
     }`}
   />
 );
@@ -180,6 +198,7 @@ const NavBar = ({ user }) => {
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const lobbyRef = useRef(null);
   const accountRef = useRef(null);
@@ -195,6 +214,40 @@ const NavBar = ({ user }) => {
 
   const isLinkActive = (link, isActive) =>
     isActive || Boolean(link.also?.includes(pathname));
+
+  // LOGOUT
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    try {
+      setLoggingOut(true);
+
+      const response = await fetch(
+        `${BASE_URL}/api/auth/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Logout failed");
+      }
+
+      // Redirect after successful logout
+      window.location.replace("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      alert(
+        error.message || "Unable to logout. Please try again."
+      );
+
+      setLoggingOut(false);
+    }
+  };
 
   // Close menus when route changes
   useEffect(() => {
@@ -244,8 +297,14 @@ const NavBar = ({ user }) => {
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener(
+        "mousedown",
+        handleOutsideClick
+      );
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   }, []);
 
@@ -329,7 +388,11 @@ const NavBar = ({ user }) => {
                     : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <Icon d={ICONS.users} className="h-[17px] w-[17px]" />
+                <Icon
+                  d={ICONS.users}
+                  className="h-[17px] w-[17px]"
+                />
+
                 Lobby
 
                 <Icon
@@ -356,7 +419,10 @@ const NavBar = ({ user }) => {
                       role="menuitem"
                       className={mobileLinkClass}
                     >
-                      <Icon d={link.icon} className="h-[17px] w-[17px]" />
+                      <Icon
+                        d={link.icon}
+                        className="h-[17px] w-[17px]"
+                      />
                       {link.label}
                     </NavLink>
                   ))}
@@ -393,11 +459,16 @@ const NavBar = ({ user }) => {
               className="flex items-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-lg sm:px-4"
             >
               <Icon d={ICONS.plus} className="h-4 w-4" />
-              <span className="hidden sm:inline">Create Quiz</span>
+              <span className="hidden sm:inline">
+                Create Quiz
+              </span>
             </button>
 
             {/* ACCOUNT DROPDOWN */}
-            <div className="relative hidden xl:block" ref={accountRef}>
+            <div
+              className="relative hidden xl:block"
+              ref={accountRef}
+            >
               <button
                 onClick={() => {
                   setAccountOpen((prev) => !prev);
@@ -431,7 +502,10 @@ const NavBar = ({ user }) => {
                       role="menuitem"
                       className={mobileLinkClass}
                     >
-                      <Icon d={link.icon} className="h-[17px] w-[17px]" />
+                      <Icon
+                        d={link.icon}
+                        className="h-[17px] w-[17px]"
+                      />
                       {link.label}
                     </NavLink>
                   ))}
@@ -461,6 +535,17 @@ const NavBar = ({ user }) => {
             ) : (
               <div className="h-9 w-9 animate-pulse rounded-full bg-slate-200" />
             )}
+
+            {/* DESKTOP LOGOUT */}
+            <button
+              onClick={handleLogout}
+              disabled={loggingOut}
+              title="Logout"
+              className="hidden xl:flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Icon d={ICONS.logout} />
+              {loggingOut ? "Logging out..." : "Logout"}
+            </button>
 
             {/* MOBILE MENU BUTTON */}
             <button
@@ -542,7 +627,11 @@ const NavBar = ({ user }) => {
                   })
                 }
               >
-                <Icon d={link.icon} className="h-[18px] w-[18px]" />
+                <Icon
+                  d={link.icon}
+                  className="h-[18px] w-[18px]"
+                />
+
                 {link.label}
 
                 {link.label === "About" && (
@@ -583,6 +672,17 @@ const NavBar = ({ user }) => {
             <Icon d={ICONS.plus} className="h-4 w-4" />
             Create New Quiz
           </button>
+
+          {/* MOBILE LOGOUT */}
+          <button
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="mt-3 flex w-full items-center justify-center gap-3 rounded-xl border border-red-100 bg-red-50 px-4 py-3.5 text-sm font-bold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Icon d={ICONS.logout} className="h-5 w-5" />
+            {loggingOut ? "Logging out..." : "Logout"}
+          </button>
+
         </div>
 
         {/* MOBILE PROFILE FOOTER */}

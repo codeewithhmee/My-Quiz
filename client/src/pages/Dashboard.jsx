@@ -41,7 +41,7 @@ const Dashboard = () => {
     <>
     <NavBar user={user} />
     <main>
-      <ChatBot />
+      {/* <ChatBot /> */}
       <Outlet />
     </main>
     </>

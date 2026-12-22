@@ -35,7 +35,7 @@ app.use(
 app.use(cookieParser());
 
 // Port
-const port = 5000;
+const port = process.env.PORT||5000;
 
 // Database connection
 const connectDB = require("./config/db");
