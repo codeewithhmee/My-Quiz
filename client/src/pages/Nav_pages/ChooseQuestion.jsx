@@ -1,6 +1,7 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Banner from "../../components/Banner";
 
 const subjects = {
   cee: {
@@ -117,9 +118,26 @@ const subjects = {
 const ChooseQuestion = () => {
   const navigate = useNavigate();
 
+  const [showBanner, setShowBanner] = useState(false);
+
   const [section, setSection] = useState("cee");
   const [selected, setSelected] = useState({});
   const [loading, setLoading] = useState(false);
+
+  // Check first visit
+  useEffect(() => {
+    const shown = localStorage.getItem("showd");
+
+    if (!shown) {
+      setShowBanner(true);
+    }
+  }, []);
+
+  // Close banner and save preference
+  const closeBanner = () => {
+    localStorage.setItem("showd", "true");
+    setShowBanner(false);
+  };
 
   // Toggle individual topic
   const toggleTopic = (subject, name) => {
@@ -275,6 +293,11 @@ const ChooseQuestion = () => {
     }
   };
 
+  // Show banner on first visit
+  if (showBanner) {
+    return <Banner onClose={closeBanner} />;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50 via-slate-50 to-white px-4 py-8">
       <div className="mx-auto max-w-4xl space-y-6">
@@ -340,7 +363,6 @@ const ChooseQuestion = () => {
                   key={subject}
                   className="space-y-1 rounded-3xl border border-slate-100 bg-white p-5 shadow-md shadow-slate-200/50"
                 >
-                  {/* Subject heading */}
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-xl font-bold capitalize text-slate-900">
@@ -352,7 +374,6 @@ const ChooseQuestion = () => {
                       </p>
                     </div>
 
-                    {/* Subject Select All */}
                     <button
                       onClick={() =>
                         toggleAllTopics(
@@ -465,6 +486,7 @@ const ChooseQuestion = () => {
             {loading ? "Generating..." : "Generate Questions"}
           </button>
         )}
+
       </div>
     </div>
   );

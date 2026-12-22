@@ -6,6 +6,91 @@ import MyQuizBar from "../components/MyQuizBar";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// Profile Skeleton
+const ProfileSkeleton = () => {
+  return (
+    <div className="mx-auto max-w-5xl animate-pulse px-4 py-10">
+
+      {/* Profile Header Skeleton */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+
+            {/* Avatar */}
+            <div className="h-20 w-20 shrink-0 rounded-full bg-gray-200" />
+
+            {/* User Details */}
+            <div className="flex-1 space-y-3">
+              <div className="h-5 w-40 rounded-md bg-gray-200" />
+              <div className="h-4 w-52 max-w-full rounded-md bg-gray-200" />
+              <div className="h-4 w-24 rounded-md bg-gray-200" />
+            </div>
+
+          </div>
+
+          {/* Update Profile Button */}
+          <div className="h-11 w-full rounded-xl bg-gray-200 sm:w-40" />
+
+        </div>
+
+        {/* Statistics */}
+        <div className="mt-5 border-t border-gray-100 pt-5">
+          <div className="h-8 w-16 rounded-md bg-gray-200" />
+          <div className="mt-2 h-4 w-28 rounded-md bg-gray-200" />
+        </div>
+
+        {/* Member Since */}
+        <div className="mt-4 h-4 w-44 rounded-md bg-gray-200" />
+
+      </div>
+
+      {/* My Quizzes Skeleton */}
+      <div className="mt-10">
+
+        <div className="mb-5 h-7 w-32 rounded-md bg-gray-200" />
+
+        {/* Search and Filter */}
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+          <div className="h-12 flex-1 rounded-xl bg-gray-200" />
+          <div className="h-12 w-full rounded-xl bg-gray-200 sm:w-48" />
+        </div>
+
+        {/* Quiz Cards */}
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div
+              key={index}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+                <div className="flex-1 space-y-3">
+                  <div className="h-5 w-2/3 rounded-md bg-gray-200" />
+                  <div className="h-4 w-full max-w-md rounded-md bg-gray-200" />
+
+                  <div className="flex flex-wrap gap-2">
+                    <div className="h-6 w-16 rounded-full bg-gray-200" />
+                    <div className="h-6 w-20 rounded-full bg-gray-200" />
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <div className="h-10 w-20 rounded-lg bg-gray-200" />
+                  <div className="h-10 w-10 rounded-lg bg-gray-200" />
+                </div>
+
+              </div>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
 const Profile = () => {
   const navigate = useNavigate();
 
@@ -79,18 +164,23 @@ const Profile = () => {
     return matchesName && matchesDifficulty;
   });
 
+  // Loading Skeleton
   if (loading) {
-    return (
-      <div className="py-20 text-center text-gray-500">
-        Loading profile...
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
+  // Error State
   if (loadError && !profile) {
     return (
-      <div className="py-20 text-center text-red-600">
-        {loadError}
+      <div className="mx-auto max-w-5xl px-4 py-20 text-center">
+        <p className="font-medium text-red-600">{loadError}</p>
+
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+        >
+          Try Again
+        </button>
       </div>
     );
   }

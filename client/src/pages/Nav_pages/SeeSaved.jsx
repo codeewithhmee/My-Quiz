@@ -92,7 +92,7 @@ const SeeSaved = () => {
         {/* Empty State */}
         {!loading && !error && savedQuizzes.length === 0 && (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <div className="text-5xl">📚</div>
+            <div className="text-5xl"></div>
 
             <h2 className="mt-5 text-xl font-bold text-slate-900">
               No saved quizzes yet

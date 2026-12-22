@@ -4,7 +4,7 @@ const generateEmbedding = async ({ name, description = "" }) => {
     const text = `${name}. ${description}`.trim();
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 60000);
 
     try {
       const res = await fetch("http://localhost:11434/api/embed", {
@@ -18,7 +18,6 @@ const generateEmbedding = async ({ name, description = "" }) => {
         }),
         signal: controller.signal
       });
-
       if (!res.ok) {
         throw new Error(`Ollama error: ${res.status}`);
       }

@@ -4,6 +4,100 @@ import { useParams, useLocation } from "react-router-dom";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// Reusable skeleton block
+const Skeleton = ({ className = "" }) => (
+  <div
+    className={`animate-pulse rounded-lg bg-slate-200 ${className}`}
+  />
+);
+
+// Complete quiz loading skeleton
+const QuizSkeleton = () => {
+  return (
+    <div className="min-h-screen bg-slate-100 px-4 py-8">
+      <div className="mx-auto max-w-7xl">
+
+        {/* Header Skeleton */}
+        <div className="mb-8">
+          <Skeleton className="h-7 w-36 rounded-full" />
+          <Skeleton className="mt-5 h-9 w-72 max-w-full" />
+          <Skeleton className="mt-3 h-4 w-80 max-w-full" />
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+
+          {/* Sidebar Skeleton */}
+          <aside className="space-y-5 lg:sticky lg:top-6 lg:col-span-4">
+
+            {/* Score Card */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="mt-5 h-10 w-36" />
+              <Skeleton className="mt-3 h-4 w-48" />
+            </div>
+
+            {/* Progress Card */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <Skeleton className="h-5 w-32" />
+
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="mt-5 flex items-center justify-between"
+                >
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-4 w-8" />
+                </div>
+              ))}
+
+              <Skeleton className="mt-5 h-2 w-full rounded-full" />
+              <Skeleton className="mt-3 h-3 w-40" />
+            </div>
+
+            {/* Buttons */}
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <Skeleton className="h-12 w-full rounded-xl" />
+              <Skeleton className="h-12 w-full rounded-xl" />
+            </div>
+          </aside>
+
+          {/* Question Skeletons */}
+          <main className="space-y-5 lg:col-span-8">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
+                <div className="mb-6 flex items-center gap-3">
+                  <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
+                  <Skeleton className="h-5 w-3/4 max-w-md" />
+                  <Skeleton className="ml-auto h-6 w-20 rounded-full" />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[1, 2, 3, 4].map((option) => (
+                    <div
+                      key={option}
+                      className="flex items-center gap-3 rounded-xl border border-slate-200 p-4"
+                    >
+                      <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
+                      <Skeleton
+                        className={`h-4 ${
+                          option % 2 === 0 ? "w-3/4" : "w-1/2"
+                        }`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Give_Quiz = () => {
   const [quiz, setQuiz] = useState([]);
   const [options, setOptions] = useState([]);
@@ -25,6 +119,7 @@ const Give_Quiz = () => {
     const fetchQuestions = async () => {
       try {
         setLoading(true);
+        setError("");
 
         const res = await fetch(`${BASE_URL}/api/quiz/${quizId || ""}/start`, {
           method: "POST",
@@ -40,7 +135,7 @@ const Give_Quiz = () => {
         if (cancelled) return;
 
         if (!result.success) {
-          setError(result.message);
+          setError(result.message || "Unable to load quiz.");
           return;
         }
 
@@ -127,7 +222,6 @@ const Give_Quiz = () => {
   const answeredCount = options.filter((o) => o !== -1).length;
   const unansweredCount = options.filter((o) => o === -1).length;
 
-  // Question status
   const getQuestionStatus = (index) => {
     if (options[index] === -1) return "Unattempted";
 
@@ -140,7 +234,6 @@ const Give_Quiz = () => {
     return "Attempted";
   };
 
-  // Status badge styling
   const getStatusStyle = (status) => {
     switch (status) {
       case "Correct":
@@ -156,6 +249,11 @@ const Give_Quiz = () => {
         return "bg-yellow-50 text-yellow-700";
     }
   };
+
+  // Show skeleton while fetching quiz
+  if (loading) {
+    return <QuizSkeleton />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8">
@@ -184,13 +282,7 @@ const Give_Quiz = () => {
           </div>
         )}
 
-        {loading && !errormsg && (
-          <p className="mb-6 text-slate-500">
-            Loading quiz...
-          </p>
-        )}
-
-        {!loading && !errormsg && (
+        {!errormsg && (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
 
             {/* LEFT SIDEBAR */}
@@ -284,9 +376,8 @@ const Give_Quiz = () => {
 
               {/* Action Buttons */}
               <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-
                 <button
-                  disabled={submitted || quiz.length === 0 || loading}
+                  disabled={submitted || quiz.length === 0}
                   onClick={submit}
                   className="w-full rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-60"
                 >
@@ -300,13 +391,11 @@ const Give_Quiz = () => {
                 >
                   {showCorrectAnswers ? "Answers Checked" : "Check Answers"}
                 </button>
-
               </div>
             </aside>
 
             {/* RIGHT QUESTIONS SECTION */}
             <main className="space-y-5 lg:col-span-8">
-
               {quiz.map((question, index) => {
                 const name = "n" + index;
                 const status = getQuestionStatus(index);
@@ -316,10 +405,8 @@ const Give_Quiz = () => {
                     key={index}
                     className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                   >
-
                     {/* Question Header */}
                     <div className="mb-5 flex items-start gap-3">
-
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 font-bold text-indigo-700">
                         {index + 1}
                       </span>
@@ -333,12 +420,10 @@ const Give_Quiz = () => {
                       >
                         {status}
                       </span>
-
                     </div>
 
                     {/* Options */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
                       {question.options.map((option, idx) => {
                         const label =
                           typeof option === "string"
@@ -376,7 +461,6 @@ const Give_Quiz = () => {
                                     : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
                             }`}
                           >
-
                             <input
                               name={name}
                               type="radio"
@@ -403,17 +487,14 @@ const Give_Quiz = () => {
                                 ✕
                               </span>
                             )}
-
                           </label>
                         );
                       })}
-
                     </div>
 
                     {/* Explanation Panel */}
                     {showCorrectAnswers && (
                       <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-5">
-
                         <div className="mb-3 flex items-center gap-2">
                           <span className="text-xl">💡</span>
 
@@ -431,14 +512,11 @@ const Give_Quiz = () => {
                             No explanation available for this question.
                           </p>
                         )}
-
                       </div>
                     )}
-
                   </div>
                 );
               })}
-
             </main>
           </div>
         )}

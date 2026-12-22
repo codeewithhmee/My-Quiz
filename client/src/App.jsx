@@ -36,6 +36,7 @@ import SeeSaved from "./pages/Nav_pages/SeeSaved";
 import UserStatus from "./pages/Nav_pages/UserStatus";
 
 import UpdateProfile from "./pages/Nav_pages/UpdateProfile";
+import About from "./pages/Nav_pages/AboutMe"
 
 function App() {
   return (
@@ -73,12 +74,14 @@ function App() {
 
         <Route path="update-profile" element={<UpdateProfile/>}/>
       </Route>
+        <Route path="/about" element={<About/>}/>
 
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
 
       <Route path="/error" element={<ErrorPage />} />
       <Route path="*" element={<NotFound />} />
+
     </Routes>
   );
 }

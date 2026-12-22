@@ -6,6 +6,68 @@ import QuizBar from "../../components/QuizBar";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// Skeleton component
+const ProfileSkeleton = () => {
+  return (
+    <div className="min-h-screen animate-pulse bg-slate-50 px-4 py-8">
+      <div className="mx-auto max-w-6xl">
+
+        {/* Profile Skeleton */}
+        <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 shrink-0 rounded-full bg-slate-200" />
+
+            <div className="flex-1 space-y-3">
+              <div className="h-5 w-40 rounded-lg bg-slate-200" />
+              <div className="h-4 w-56 max-w-full rounded-lg bg-slate-200" />
+              <div className="h-3 w-28 rounded-lg bg-slate-200" />
+            </div>
+          </div>
+        </div>
+
+        {/* Heading Skeleton */}
+        <div className="mb-5 flex items-center justify-between">
+          <div className="h-7 w-40 rounded-lg bg-slate-200" />
+          <div className="h-7 w-24 rounded-full bg-slate-200" />
+        </div>
+
+        {/* Search and Filter Skeleton */}
+        <div className="mb-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="h-11 w-full rounded-xl bg-slate-200" />
+
+          <div className="flex flex-wrap gap-2">
+            <div className="h-8 w-20 rounded-full bg-slate-200" />
+            <div className="h-8 w-16 rounded-full bg-slate-200" />
+            <div className="h-8 w-20 rounded-full bg-slate-200" />
+            <div className="h-8 w-16 rounded-full bg-slate-200" />
+          </div>
+        </div>
+
+        {/* Quiz Cards Skeleton */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3, 4, 5, 6].map((item) => (
+            <div
+              key={item}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <div className="mb-4 h-5 w-3/4 rounded-lg bg-slate-200" />
+              <div className="mb-2 h-3 w-full rounded bg-slate-200" />
+              <div className="mb-5 h-3 w-2/3 rounded bg-slate-200" />
+
+              <div className="mb-4 flex gap-2">
+                <div className="h-6 w-16 rounded-full bg-slate-200" />
+                <div className="h-6 w-20 rounded-full bg-slate-200" />
+              </div>
+
+              <div className="h-9 w-full rounded-xl bg-slate-200" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const GetUserDetails = () => {
   const { userId } = useParams();
   const navigate = useNavigate();
@@ -73,15 +135,9 @@ const GetUserDetails = () => {
     return matchesName && matchesDifficulty;
   });
 
-  // Loading
+  // Skeleton Loading
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="animate-pulse text-lg font-semibold text-indigo-600">
-          Loading profile...
-        </p>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   // Error
@@ -138,7 +194,6 @@ const GetUserDetails = () => {
         {/* Search and Filter */}
         <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
 
-          {/* Search */}
           <input
             type="text"
             value={searchName}
@@ -147,7 +202,6 @@ const GetUserDetails = () => {
             className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
 
-          {/* Difficulty Filter */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-2 text-sm font-semibold text-slate-600">
               Difficulty:

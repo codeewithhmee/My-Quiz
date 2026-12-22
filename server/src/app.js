@@ -1,33 +1,53 @@
+
+const dns = require("node:dns");
+
+// MUST execute before loading application modules
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+console.log("DNS servers:", dns.getServers());
+
+// Environment variables
 require("dotenv").config();
-const redisClient = require("./config/redis");
+
 const express = require("express");
 const cors = require("cors");
+const cookieParser = require("cookie-parser");
+
 const app = express();
+
+// Middleware
 app.use(express.json({ limit: "5mb" }));
+
 app.use(
   express.urlencoded({
     extended: true,
     limit: "5mb",
-  }),
+  })
 );
-//cors
+
 app.use(
   cors({
     origin: "http://localhost:5173",
     credentials: true,
-  }),
+  })
 );
-//cookie
-const cookieParser = require("cookie-parser");
+
 app.use(cookieParser());
-//port number
+
+// Port
 const port = 5000;
-//database conncetion
+
+// Database connection
 const connectDB = require("./config/db");
 connectDB();
-//clodinary
+
+// Redis
+const redisClient = require("./config/redis");
+
+// Other configurations
 const cloudinary = require("./config/cloudinary");
-//routes
+
+// Routes
 const authRoute = require("./routes/auth.route");
 const quizRoute = require("./routes/quiz.route");
 const lobbyRoute = require("./routes/lobby.route");
@@ -36,36 +56,30 @@ const resultsRoute = require("./routes/results.route");
 const verificationRoute = require("./routes/verification.route");
 const profile = require("./routes/profile.route");
 const status = require("./routes/status.route");
-//end points
-//auth endpoints
+
+// Endpoints
 app.use("/api/auth", authRoute);
-//quiz endpoints
 app.use("/api/quiz", quizRoute);
-//lobby endpoints
 app.use("/api/lobby", lobbyRoute);
-//agentic ai endpoints
 app.use("/api/agent-ai", agentAiRoute);
-//results endpoints
 app.use("/api/results", resultsRoute);
-//varification
 app.use("/api/verification", verificationRoute);
-//profile
 app.use("/api/profile", profile);
-//stsstus
 app.use("/api/status", status);
 
-//start redis
+// Redis connection
 const startRedis = async () => {
   try {
-    // Connect Redis
     await redisClient.connect();
     console.log("Redis connection successful!");
   } catch (error) {
-    console.error("Application startup failed:", error);
+    console.error("Redis connection failed:", error);
   }
 };
+
 startRedis();
 
+// Start server
 app.listen(port, "0.0.0.0", () => {
-  console.log("Server is running in port ", port);
+  console.log("Server is running on port", port);
 });

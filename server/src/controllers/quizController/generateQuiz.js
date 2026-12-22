@@ -38,6 +38,7 @@ const generateQuiz = async (req, res) => {
   } catch (error) {
     console.error("Embedding generation failed:", error.message);
   }
+  console.log(vector)
   //delete this
   await makecluster()
 

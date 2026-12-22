@@ -1,5 +1,60 @@
+
 import React, { useState, useEffect } from "react";
 import QuizBar from "../../components/QuizBar";
+
+const BASE_URL = "http://localhost:5000";
+
+// Quiz Card Skeleton
+const QuizSkeleton = () => {
+  return (
+    <div className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      {/* Author */}
+      <div className="mb-5 flex items-center gap-3">
+        <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200" />
+        <div className="flex-1 space-y-2">
+          <div className="h-3 w-28 rounded bg-slate-200" />
+          <div className="h-2.5 w-20 rounded bg-slate-200" />
+        </div>
+      </div>
+
+      {/* Quiz Name */}
+      <div className="mb-3 h-5 w-3/4 rounded bg-slate-200" />
+
+      {/* Description */}
+      <div className="mb-2 h-3 w-full rounded bg-slate-200" />
+      <div className="mb-5 h-3 w-2/3 rounded bg-slate-200" />
+
+      {/* Difficulty and Visibility */}
+      <div className="mb-5 flex gap-2">
+        <div className="h-6 w-20 rounded-full bg-slate-200" />
+        <div className="h-6 w-16 rounded-full bg-slate-200" />
+      </div>
+
+      {/* Bottom Action */}
+      <div className="h-10 w-full rounded-xl bg-slate-200" />
+    </div>
+  );
+};
+
+// Full Page Skeleton
+const QuizListSkeleton = () => {
+  return (
+    <div className="animate-pulse">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 9 }).map((_, index) => (
+          <QuizSkeleton key={index} />
+        ))}
+      </div>
+
+      {/* Pagination Skeleton */}
+      <div className="mt-10 flex items-center justify-center gap-5">
+        <div className="h-10 w-28 rounded-lg bg-slate-200" />
+        <div className="h-4 w-28 rounded bg-slate-200" />
+        <div className="h-10 w-24 rounded-lg bg-slate-200" />
+      </div>
+    </div>
+  );
+};
 
 const All_Quizes = () => {
   const [quizes, setQuizes] = useState([]);
@@ -14,8 +69,6 @@ const All_Quizes = () => {
     totalQuizzes: 0,
     hasNextPage: false,
   });
-
-  const BASE_URL = "http://localhost:5000";
 
   // Reset page when filters change
   useEffect(() => {
@@ -43,21 +96,19 @@ const All_Quizes = () => {
           `${BASE_URL}/api/quiz/get-all-quizes?${params}`,
           {
             credentials: "include",
-          },
+          }
         );
 
         const result = await res.json();
-        console.log(result)
 
-        if (!result.success) {
-          alert(result.message);
-          return;
+        if (!res.ok || !result.success) {
+          throw new Error(result.message || "Failed to fetch quizzes");
         }
 
-        setQuizes(result.quizzes);
+        setQuizes(result.quizzes || []);
         setPagination(result.pagination);
       } catch (error) {
-        console.log(error);
+        console.error("Fetch quizzes:", error);
       } finally {
         setLoading(false);
       }
@@ -69,6 +120,7 @@ const All_Quizes = () => {
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-10">
       <div className="mx-auto max-w-7xl">
+
         {/* Header */}
         <div className="mb-8">
           <span className="rounded-full bg-indigo-100 px-4 py-1.5 text-xs font-bold tracking-wider text-indigo-700">
@@ -108,12 +160,7 @@ const All_Quizes = () => {
 
         {/* Quiz List */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600"></div>
-            <p className="mt-4 text-sm font-medium text-slate-500">
-              Loading quizzes...
-            </p>
-          </div>
+          <QuizListSkeleton />
         ) : quizes.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white py-16 text-center">
             <p className="text-lg font-semibold text-slate-700">

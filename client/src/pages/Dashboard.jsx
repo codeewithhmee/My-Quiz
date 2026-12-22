@@ -26,7 +26,7 @@ const Dashboard = () => {
           setSuccess(true);
           setUser(result.user);
         } else {
-          navigate("/login");
+          navigate("/about");
         }
       } catch (error) {
         console.log(error);
@@ -42,7 +42,7 @@ const Dashboard = () => {
     <NavBar user={user} />
     <main>
       <ChatBot />
-        <Outlet />
+      <Outlet />
     </main>
     </>
   )
