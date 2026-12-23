@@ -7,11 +7,9 @@ const getQuizes = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    // 1. Quiz IDs attempted by the user
     const attemptedQuizzes = await LocalAttempts.distinct("quizId", { userId });
     const attemptedSet = new Set(attemptedQuizzes.map((id) => id.toString()));
 
-    // 2. Clusters with public quizzes
     const clusters = await Clusters.find()
       .select("quizzes")
       .populate({
@@ -25,7 +23,6 @@ const getQuizes = async (req, res) => {
       })
       .lean();
 
-    // 3. Build groups with attempted count per cluster
     const groups = clusters.map((cluster) => {
       const quizzes = cluster.quizzes.filter(Boolean);
       const count = quizzes.reduce(
@@ -35,10 +32,8 @@ const getQuizes = async (req, res) => {
       return { count, clusterId: cluster._id, quizzes };
     });
 
-    // 4. Highest attempted count first
     groups.sort((a, b) => b.count - a.count);
 
-    // 5. Flatten in that order and keep only the first 100
     const quizzes = [];
     for (const group of groups) {
       for (const quiz of group.quizzes) {
